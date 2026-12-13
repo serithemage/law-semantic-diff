@@ -1,5 +1,19 @@
 # Law Semantic Diff
 
+## 대한민국 법령 의존성 그래프
+
+[분석 범위와 조회 방법](national/README.md) · [유형별 통계](national/summary.json)
+
+법제처 현행 목록 5,643건의 조문 인용과 의미적 의존성 후보를 검색한다. 아래 명령으로 오프라인 데이터베이스와 법령 간 연결 지도를 만든다. 데이터베이스가 이미 있으면 첫 명령은 생략한다.
+
+```sh
+uv run --locked python -m national.portable national.sqlite
+uv run --locked python -m national.explorer national.sqlite national.html
+uv run --locked python -m national.query 공직선거법 16 --depth 3
+```
+
+## 개정 전후 판정 비교
+
 같은 사람에게 개정 전후의 자격 요건을 적용해 결과가 바뀌는 사례를 찾는다.
 Python 3.12 이상과 uv가 필요하다.
 

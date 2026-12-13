@@ -15,6 +15,11 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install uv==0.8.6
       - run: bash verify.sh
+      - name: Restore and check nationwide article graph
+        run: |
+          uv run --locked python -m national.portable national.sqlite
+          uv run --locked python -m national.check national.sqlite
+          uv run --locked python -m national.explorer national.sqlite national.html
   catala:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
