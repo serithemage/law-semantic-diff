@@ -116,3 +116,8 @@ Linux에서는 저장한 응답을 재생한다. Swift 코드와 실제 모델 �
 [후보 비교와 결정 근거](catala/README.md)에서 Catala, LegalRuleML, Defeasible Deontic Logic의 용도를 비교한다.
 기준 명세는 JSON DSL로 관리하고 Z3로 검증한다.
 Catala로 별도 작성한 두 사례를 대조하려면 Docker 환경에서 `uv run --locked check_catala.py`를 실행한다.
+
+## LLM이 생성한 두 명세의 의미 비교
+
+[독립 생성 실험과 실패 사례](dual/README.md)를 참고한다. 기존 실험을 재현하려면 `uv run --locked dual_check.py --check`를 실행한다.
+Apple Intelligence를 지원하는 Mac에서는 `uv run --locked dual_live.py examples/model/vote.txt`로 한 문장을 새로 검증할 수 있다.
