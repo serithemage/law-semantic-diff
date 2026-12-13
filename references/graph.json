@@ -1,0 +1,86 @@
+{
+  "sources": {
+    "공직선거법": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=211805&efYd=20200604&viewCls=lsInfoR&urlMode=lsInfoP",
+    "지방자치법": "https://www.law.go.kr/LSW/lsInfoR.do?lsiSeq=206054&efYd=20191225&viewCls=lsInfoR&urlMode=lsInfoP"
+  },
+  "seed": "공직선거법 제16조제3항",
+  "depth": 3,
+  "nodes": {
+    "공직선거법 제16조제3항": 0,
+    "공직선거법 제28조": 1,
+    "공직선거법 제22조": 2,
+    "공직선거법 제23조": 2,
+    "지방자치법 제7조": 3,
+    "공직선거법 제24조의3": 3,
+    "공직선거법 제16조제2항": 1
+  },
+  "edges": [
+    {
+      "from": "공직선거법 제16조제3항",
+      "to": "공직선거법 제28조",
+      "quote": "제28조",
+      "status": "included"
+    },
+    {
+      "from": "공직선거법 제28조",
+      "to": "공직선거법 제22조",
+      "quote": "제22조",
+      "status": "included"
+    },
+    {
+      "from": "공직선거법 제28조",
+      "to": "공직선거법 제23조",
+      "quote": "제23조",
+      "status": "included"
+    },
+    {
+      "from": "공직선거법 제22조",
+      "to": "지방자치법 제7조",
+      "quote": "「지방자치법」 제7조제2항",
+      "status": "included"
+    },
+    {
+      "from": "공직선거법 제23조",
+      "to": "공직선거법 별표 3",
+      "quote": "별표 3",
+      "status": "missing"
+    },
+    {
+      "from": "공직선거법 제23조",
+      "to": "공직선거법 제24조의3",
+      "quote": "제24조의3",
+      "status": "included"
+    },
+    {
+      "from": "지방자치법 제7조",
+      "to": "지방자치법 제115조",
+      "quote": "제115조",
+      "status": "limit"
+    },
+    {
+      "from": "공직선거법 제24조의3",
+      "to": "공직선거법 제26조",
+      "quote": "제26조제2항",
+      "status": "limit"
+    },
+    {
+      "from": "공직선거법 제24조의3",
+      "to": "공직선거법 제24조",
+      "quote": "제24조제8항",
+      "status": "limit"
+    },
+    {
+      "from": "법률 제18790호",
+      "to": "공직선거법 제16조제2항",
+      "quote": "제16조제2항",
+      "status": "included"
+    },
+    {
+      "from": "법률 제18790호",
+      "to": "공직선거법 제16조제3항",
+      "quote": "같은 조 제3항",
+      "status": "included"
+    }
+  ],
+  "context_sha256": "53fb3327cb0492a4646a670c0772a20b553a89edb762fa4d72c065e739c45d64"
+}
