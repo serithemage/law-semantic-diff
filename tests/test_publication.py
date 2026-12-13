@@ -59,6 +59,16 @@ class PublicationTests(unittest.TestCase):
             self.assertEqual(report.count("<dt>"), 8)
             readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
             self.assertIn("## 누구에게 유용할까?", readme)
+            self.assertIn('href="#limitations"', report)
+            self.assertIn('id="limitations"', report)
+            for text in (readme, report):
+                for phrase in (
+                    "프로젝트의 근본적인 한계",
+                    "법률 해석과 사실인정",
+                    "경과조치",
+                    "법률 자문을 대신할 수 없",
+                ):
+                    self.assertIn(phrase, text)
             for role in report.split("<dt>")[1:]:
                 self.assertIn(role.split("</dt>")[0], readme)
             base = "https://serithemage.github.io/law-semantic-diff/"
