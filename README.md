@@ -134,3 +134,8 @@ Apple Intelligence를 지원하는 Mac에서는 `uv run --locked dual_live.py ex
 ## 변수 사전 없는 명세 생성
 
 [조문 발췌에서 변수·범위·참조를 추출한 실험](discovery/README.md)을 재현하려면 `uv run --locked discovery_benchmark.py`를 실행한다. 저장된 GPT-6.3-Astra 응답을 사용한다.
+
+## 참조 조문 재귀 수집
+
+[공직선거법과 지방자치법의 참조 그래프](references/README.md)에서 수집 경로와 누락 범위를 확인한다.
+`uv run --locked reference_check.py`는 저장된 두 GPT-6.3-Astra 명세를 대조한다.
