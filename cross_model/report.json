@@ -1,0 +1,450 @@
+{
+  "vote05/long": {
+    "source": "개정 전에는 20세 이상이어야 선거권이 있다. 개정 후에는 19세 이상이어야 한다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 초과.",
+        "source_check": "conflict",
+        "conflicts": [
+          "after"
+        ],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 19
+        }
+      }
+    }
+  },
+  "vote05/short": {
+    "source": "제15조제1항중 \"20세\"를 \"19세\"로 하고",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      },
+      "catala": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 초과.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 19
+        }
+      }
+    }
+  },
+  "vote20/long": {
+    "source": "개정 전에는 19세 이상의 국민에게 대통령 및 국회의원 선거권이 있다. 개정 후에는 18세 이상의 국민에게 대통령 및 국회의원 선거권이 있다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 19세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 19세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  },
+  "vote20/short": {
+    "source": "선거권자의 연령을 19세 이상에서 18세 이상으로 조정하고",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 19세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "source_check": "invalid"
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    }
+  },
+  "candidate/long": {
+    "source": "개정 전에는 국회의원에 출마하려면 25세 이상이어야 했다. 개정 후에는 18세 이상이면 된다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 25세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 25세 이상. 개정 후 18세 초과.",
+        "source_check": "conflict",
+        "conflicts": [
+          "after"
+        ],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 18
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 18
+        }
+      }
+    }
+  },
+  "candidate/short": {
+    "source": "제16조제2항 중 \"25세\"를 \"18세\"로 하고",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 25세 이상. 개정 후 18세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      },
+      "catala": {
+        "korean": "개정 전 25세 이상. 개정 후 18세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  },
+  "party/long": {
+    "source": "개정 전 정당 가입의 최소 나이는 18세였다. 개정 후에는 16세 이상이 가입할 수 있다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 18세 이상. 개정 후 16세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 18세 이상. 개정 후 16세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  },
+  "party/short": {
+    "source": "현행법 상 18세인 정당 가입 연령을 16세로 하향하고",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 18세 이상. 개정 후 16세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      },
+      "catala": {
+        "korean": "개정 전 18세 이상. 개정 후 16세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  },
+  "referendum/long": {
+    "source": "국민투표권은 개정 전 19세 이상에게 주어졌다. 개정 후에는 18세 이상에게 주어진다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 19세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 19세 이상. 개정 후 18세 초과.",
+        "source_check": "conflict",
+        "conflicts": [
+          "after"
+        ],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 18
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 18
+        }
+      }
+    }
+  },
+  "referendum/short": {
+    "source": "투표권자 연령을 종전의 19세 이상에서 18세 이상으로 하향하는 한편",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 19세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "source_check": "invalid"
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    }
+  },
+  "adult/long": {
+    "source": "개정 전에는 만 20세부터 성년이었다. 개정 후에는 만 19세부터 성년이다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 초과.",
+        "source_check": "conflict",
+        "conflicts": [
+          "after"
+        ],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 19
+        }
+      }
+    }
+  },
+  "adult/short": {
+    "source": "성년에 이르는 연령을 만 20세에서 만 19세로 낮춤.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      },
+      "catala": {
+        "korean": "개정 전 20세 이상. 개정 후 19세 초과.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 19
+        }
+      }
+    }
+  },
+  "female/long": {
+    "source": "개정 전 여성의 혼인 가능 연령은 만 16세 이상이었다. 개정 후에는 만 18세 이상이다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 16세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 16세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  },
+  "female/short": {
+    "source": "여자의 혼인적령은 종전 만 16세에서 남녀 모두 만 18세로 조정됨.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 16세 이상. 개정 후 18세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      },
+      "catala": {
+        "korean": "개정 전 16세 이상. 개정 후 18세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  },
+  "male/long": {
+    "source": "개정 전 남성의 혼인 가능 연령은 만 18세 이상이었다. 개정 후에도 만 18세 이상이다.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 18세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      },
+      "catala": {
+        "korean": "개정 전 18세 이상. 개정 후 18세 이상.",
+        "source_check": "match",
+        "conflicts": [],
+        "missing_operator": []
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  },
+  "male/short": {
+    "source": "남자의 혼인적령은 본래 만 18세이고 개정으로 남녀 모두 만 18세가 됨.",
+    "reverse": {
+      "json": {
+        "korean": "개정 전 18세 이상. 개정 후 18세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      },
+      "catala": {
+        "korean": "개정 전 18세 이상. 개정 후 18세 이상.",
+        "source_check": "review",
+        "conflicts": [],
+        "missing_operator": [
+          "before",
+          "after"
+        ]
+      }
+    },
+    "reference": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    }
+  }
+}

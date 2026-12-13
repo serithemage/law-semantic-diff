@@ -121,3 +121,8 @@ Catala로 별도 작성한 두 사례를 대조하려면 Docker 환경에서 `uv
 
 [독립 생성 실험과 실패 사례](dual/README.md)를 참고한다. 기존 실험을 재현하려면 `uv run --locked dual_check.py --check`를 실행한다.
 Apple Intelligence를 지원하는 Mac에서는 `uv run --locked dual_live.py examples/model/vote.txt`로 한 문장을 새로 검증할 수 있다.
+
+## 모델 간 비교와 한국어 역검증
+
+[GPT-6.3-Astra와 Apple 모델 비교](cross_model/README.md)에서 명세의 한국어 복원문과 입력 조건을 대조한다.
+저장된 결과는 `uv run --locked cross_check.py --check`로 검증한다. 새 입력을 처리하는 --live 옵션은 원문을 GPT-6.3-Astra에 전송한다.
