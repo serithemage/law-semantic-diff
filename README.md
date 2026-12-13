@@ -106,3 +106,7 @@ uv run --locked formalize.py examples/model/vote.txt examples/election/vote_2020
 Linux에서는 저장한 응답을 재생한다. Swift 코드와 실제 모델 추론은 Mac에서 별도로 확인한다.
 선거 사례에서 자격 상실이 발생하거나 가상 경과조치에서 신규 자격이 발생하면 실패한다.
 새 선거 명세는 examples/election 아래 JSON으로 추가한다. 그 밖의 정책은 verify.sh에 명시한다.
+
+## 연령 하한 벤치마크
+
+[법률 4개의 개정 사례와 실측 결과](benchmark/README.md)를 확인하려면 `uv run --locked benchmark_age.py`를 실행한다.

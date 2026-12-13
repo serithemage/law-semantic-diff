@@ -10,3 +10,4 @@ for spec in examples/election/*.json; do
     uv run --locked lawdiff.py "$spec" --fail-on lost
 done
 uv run --locked lawdiff.py examples/transition.json --fail-on gained
+uv run --locked benchmark_age.py --check
