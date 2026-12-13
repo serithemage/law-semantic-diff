@@ -26,24 +26,36 @@ def unique_keys(pairs):
     return result
 
 
-def predicate(rule, variables):
+def predicate(rule, variables, resolve):
     match rule:
+        case {"ref": str(name)} if len(rule) == 1:
+            return resolve(name)
+        case {"base": base, "unless": exception, "then": alternate} if len(rule) == 3:
+            guard = predicate(exception, variables, resolve)
+            return z3.Or(
+                z3.And(guard, predicate(alternate, variables, resolve)),
+                z3.And(z3.Not(guard), predicate(base, variables, resolve)),
+            )
         case [str(name), str(op), value] if (
             name in variables and op in OPS and type(value) is int
         ):
             return OPS[op](variables[name], value)
         case {"not": child} if len(rule) == 1:
-            return z3.Not(predicate(child, variables))
+            return z3.Not(predicate(child, variables, resolve))
         case dict() if len(rule) == 1:
             key, children = next(iter(rule.items()))
             if key in ("all", "any") and isinstance(children, list) and children:
                 combine = z3.And if key == "all" else z3.Or
-                return combine(*[predicate(c, variables) for c in children])
+                return combine(*[predicate(c, variables, resolve) for c in children])
     raise ValueError(f"invalid rule: {rule!r}")
 
 
 def compare(spec):
-    if not isinstance(spec, dict) or set(spec) != {"domain", "before", "after"}:
+    if not isinstance(spec, dict) or set(spec) - {"rules"} != {
+        "domain",
+        "before",
+        "after",
+    }:
         raise ValueError("expected domain, before, after")
     domain = spec["domain"]
     if not isinstance(domain, dict) or not domain:
@@ -59,8 +71,29 @@ def compare(spec):
                 bounds.extend([x >= lo, x <= hi])
             case _:
                 raise ValueError(f"invalid bounds: {name}")
-    old = predicate(spec["before"], variables)
-    new = predicate(spec["after"], variables)
+    rules = spec.get("rules", {})
+    if not isinstance(rules, dict) or not all(
+        isinstance(k, str) and k.strip() for k in rules
+    ):
+        raise ValueError("invalid rules")
+    active = set()
+    compiled = {}
+
+    def resolve(name):
+        if name not in rules:
+            raise ValueError(f"undefined reference: {name}")
+        if name in active:
+            raise ValueError(f"cyclic reference: {name}")
+        if name not in compiled:
+            active.add(name)
+            compiled[name] = predicate(rules[name], variables, resolve)
+            active.remove(name)
+        return compiled[name]
+
+    for name in rules:
+        resolve(name)
+    old = predicate(spec["before"], variables, resolve)
+    new = predicate(spec["after"], variables, resolve)
 
     def witness(condition):
         solver = z3.Solver()

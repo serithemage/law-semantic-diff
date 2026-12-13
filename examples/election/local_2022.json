@@ -1,0 +1,25 @@
+{
+  "domain": {
+    "age": [0, 120], "days_from_effect": [-365, 365],
+    "registration_days": [0, 36500], "special_return": [0, 1],
+    "registered_since_roll": [0, 1], "citizen": [0, 1]
+  },
+  "rules": {
+    "제16조3항.주민등록": {
+      "base": ["registration_days", ">=", 60],
+      "unless": ["special_return", "==", 1],
+      "then": ["registered_since_roll", "==", 1]
+    },
+    "제16조3항.공통": {"all": [
+      ["citizen", "==", 1], {"ref": "제16조3항.주민등록"}
+    ]},
+    "종전": {"all": [{"ref": "제16조3항.공통"}, ["age", ">=", 25]]},
+    "개정": {"all": [{"ref": "제16조3항.공통"}, ["age", ">=", 18]]}
+  },
+  "before": {"ref": "종전"},
+  "after": {
+    "base": {"ref": "종전"},
+    "unless": ["days_from_effect", ">=", 0],
+    "then": {"ref": "개정"}
+  }
+}
