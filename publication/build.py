@@ -1,0 +1,110 @@
+"""Generate a static, allowlisted GitHub Pages artifact from the frozen findings."""
+
+import argparse
+import csv
+import json
+import shutil
+from collections import Counter
+from html import escape
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+LABELS = {"changed": "판정 변화", "review": "검토 필요", "unrelated": "근거 부족"}
+
+
+def title(row):
+    number = row["article"]
+    return (
+        row["law"]
+        + " 제"
+        + (number.replace("의", "조의") if "의" in number else number + "조")
+    )
+
+
+def entries(report):
+    rows = report["results"]
+    for key, r in rows.items():
+        if key == report["root"]:
+            continue
+        witnesses = []
+        for k, label in [("gained", "거짓 → 참"), ("lost", "참 → 거짓")]:
+            point = r.get("delta", {}).get(k)
+            if point:
+                witnesses.append(
+                    label
+                    + " · "
+                    + ", ".join(
+                        f"{r['fields'][field]} = {v}" for field, v in point.items()
+                    )
+                )
+        yield {
+            "article": title(r),
+            "status": LABELS[r["status"]],
+            "depth": len(r["via"]),
+            "path": " → ".join(title(rows[k]) for k in [report["root"], *r["via"]]),
+            "reason": r["reason"],
+            "review": " · ".join(
+                title(rows[k]) for k in r.get("review_dependencies", [])
+            ),
+            "witness": " / ".join(witnesses),
+            "source": "https://www.law.go.kr/lsInfoP.do?lsiSeq=" + r["mst"],
+            "context": " ".join(
+                dict.fromkeys(
+                    c["reason"]
+                    for c in r.get("context_checks", [])
+                    if c["status"] != r.get("initial_status", r["status"])
+                )
+            ),
+        }
+
+
+def render(row):
+    a = {k: escape(str(v)) for k, v in row.items()}
+    notes = ""
+    if a["review"]:
+        notes += f'<p class="note">중간 조문 검토 필요 · {a["review"]}</p>'
+    if a["context"]:
+        notes += f'<p class="note">다른 문맥에서의 판정 · {a["context"]}</p>'
+    if a["witness"]:
+        notes += f'<p class="witness">{a["witness"]}</p>'
+    return f'''<details data-state="{a["status"]}" data-depth="{a["depth"]}">
+    <summary><span class="state">{a["status"]}</span><strong>{a["article"]}</strong><span class="depth">{a["depth"]}단계</span></summary>
+    <div class="body"><p class="path">{a["path"]}</p><p>{a["reason"]}</p>{notes}
+    <a href="{a["source"]}">국가법령정보센터에서 해당 법령 보기 ↗</a></div></details>'''
+
+
+def build(out, explorer):
+    report = json.loads((ROOT / "impact/results.json").read_text())
+    items = list(entries(report))
+    if Counter(r["status"] for r in items) != {
+        "판정 변화": 6,
+        "검토 필요": 2,
+        "근거 부족": 25,
+    } or Counter(r["depth"] for r in items) != {1: 7, 2: 26}:
+        raise ValueError("Update the narrative before publishing changed results")
+    order = list(LABELS.values())
+    items.sort(key=lambda r: order.index(r["status"]))
+    template = (HERE / "index.html").read_text()
+    if template.count("<!--ROWS-->") != 1:
+        raise ValueError("missing results section")
+    out.mkdir(exist_ok=False)
+    (out / "index.html").write_text(
+        template.replace("<!--ROWS-->", "\n".join(map(render, items)))
+    )
+    shutil.copyfile(explorer, out / "map.html")
+    (out / "results.json").write_text(
+        json.dumps(items, ensure_ascii=False, indent=2) + "\n"
+    )
+    with (out / "results.csv").open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(items[0]))
+        writer.writeheader()
+        writer.writerows(items)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--map", type=Path, default=Path("national.html"))
+    args = parser.parse_args()
+    build(args.output, args.map)
