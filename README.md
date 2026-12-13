@@ -19,7 +19,7 @@
 | 법학·AI·형식검증 연구자와 개발자 | 모델이 ‘이상’을 ‘초과’로 잘못 옮겼을 때 어떤 입력이 오류를 드러낼까? |
 | 시민단체·언론 | 개정안의 영향을 받는 집단을 설명할 구체적인 사례와 근거는 무엇일까? |
 
-[법령 연결 지도](https://serithemage.github.io/law-semantic-diff/map.html)에서 참조 관계를 따라가거나 [가상 지원금 예제](EXPERIMENTS.md#가상-지원금-개정안)로 자격 변화를 확인할 수 있다. 조세·복지·노동·금융·개인정보보호 분야의 적용 가능성은 추가 검증이 필요하다. 실제 영향 인구를 추산하거나 기업 내부 규정을 자동으로 대조하지는 않는다.
+[법령 연결 지도](https://serithemage.github.io/law-semantic-diff/map.html)에서 참조 관계를 따라가거나 [가상 지원금 예제](experiments/README.md#가상-지원금-개정안)로 자격 변화를 확인할 수 있다. 조세·복지·노동·금융·개인정보보호 분야의 적용 가능성은 추가 검증이 필요하다. 실제 영향 인구를 추산하거나 기업 내부 규정을 자동으로 대조하지는 않는다.
 
 ## 대표 실험
 
@@ -33,6 +33,22 @@
 | 명세상 동등 | 0 | 전후 판정이 같다고 증명된 후보는 없었다. |
 
 실제 발의·시행을 전제하지 않은 가상 실험이다. 독립적인 법률 전문가 평가를 거치지 않았으므로 6/33은 정확도나 재현율이 아니다. 법률 자문이나 자격 판정에 사용하지 말고 [공식 원문](https://www.law.go.kr/)을 확인한다.
+
+## 프로젝트 구조
+
+| 경로 | 역할 |
+|---|---|
+| [lawdiff/](lawdiff/) | 명세 해석, Z3 판정 비교, 의미 의존성 분석과 공통 입출력 |
+| [national/](national/) | 전국 법령 수집, 데이터베이스 복원, 그래프 탐색과 개정 영향 분석 |
+| [examples/](examples/) | 최소 실행 예제와 공직선거법 기준 명세 |
+| [experiments/](experiments/README.md) | 실험별 코드, 입력, 프롬프트, 모델 응답과 결과 |
+| [impact/](impact/) | 대표 가상 개정안과 후보 33건의 분석 기록 |
+| [tests/](tests/) | 엔진, 실험, 그래프 및 배포 테스트 |
+| [publication/](publication/) | GitHub Pages 보고서, 공유 이미지와 빌드 도구 |
+| [.github/workflows/](.github/workflows/) | 데이터 복원, 실험 재현, 검증 및 Pages 배포 |
+
+`national-data/`, `national.sqlite`, `national.html`, `_site/`는 로컬에서 생성하며 Git에서 제외한다.
+저장소 루트에서 `uv run --locked python -m lawdiff` 또는 기존 `uv run --locked lawdiff.py`를 사용한다.
 
 ## 재현하기
 
@@ -57,7 +73,7 @@ uv run --locked python -m national.impact impact/proposal.json --depth 2 --recor
 
 - [가상 개정안 입력과 영향 분석](impact/README.md)에서 판본 고정, 역방향 탐색, GPT-6.3-Astra 명세 생성, Z3 검증 과정을 설명한다.
 - [전국 법령 그래프](national/README.md)는 2026년 12월 13일의 현행 중앙 법령 5,643건을 대상으로 한다. 연결 535,738건은 검토 후보다. 전체를 형식검증하지 않았다.
-- [실험과 명세 가이드](EXPERIMENTS.md)에서 자체 DSL, Catala, 독립 모델 비교와 오류 사례를 살펴볼 수 있다.
+- [실험과 명세 가이드](experiments/README.md)에서 자체 DSL, Catala, 독립 모델 비교와 오류 사례를 살펴볼 수 있다.
 - [웹 보고서 원고](publication/README.md)와 [기계 판독 결과](impact/results.json)를 제공한다.
 
 ## 기여와 이용 조건

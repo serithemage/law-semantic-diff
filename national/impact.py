@@ -9,13 +9,11 @@ from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
-from astra_generate import MODEL
-from compound_check import read
-from compound_generate import generate
-from dual_generate import digest
 from lawdiff import unique_keys
+from lawdiff.generation import MODEL, generate
+from lawdiff.io import digest, read
+from lawdiff.slicing import analyze, paths
 from national.query import lookup, trace
-from semantic_slice import analyze, paths
 
 PROMPT = Path(__file__).resolve().parents[1] / "impact/prompt.txt"
 

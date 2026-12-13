@@ -63,5 +63,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install uv==0.8.6
-      - run: uv run --locked check_catala.py
-      - run: uv run --locked dual_check.py --native --check > /dev/null
+      - run: uv run --locked python -m experiments.catala.check
+      - run: uv run --locked python -m experiments.dual.check --native --check > /dev/null

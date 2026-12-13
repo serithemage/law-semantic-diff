@@ -1,0 +1,77 @@
+import csv
+import json
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+from publication.build import build, render
+
+
+class PublicationTests(unittest.TestCase):
+    def test_static_package(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            graph = path / "graph.html"
+            graph.write_text(
+                (
+                    Path(__file__).resolve().parents[1] / "national/explorer.html"
+                ).read_text()
+            )
+            site = path / "site"
+            build(site, graph)
+            self.assertEqual(
+                {p.name for p in site.iterdir()},
+                {
+                    "index.html",
+                    "map.html",
+                    "results.csv",
+                    "results.json",
+                    "share-report.png",
+                    "share-map.png",
+                },
+            )
+            self.assertEqual((site / "map.html").read_text(), graph.read_text())
+            report = (site / "index.html").read_text()
+            self.assertIn('href="#audience"', report)
+            self.assertIn('id="audience"', report)
+            self.assertEqual(report.count("<dt>"), 8)
+            readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+            self.assertIn("## 누구에게 유용할까?", readme)
+            for role in report.split("<dt>")[1:]:
+                self.assertIn(role.split("</dt>")[0], readme)
+            base = "https://serithemage.github.io/law-semantic-diff/"
+            for page, slug, image in [
+                ("index.html", "", "share-report.png"),
+                ("map.html", "map.html", "share-map.png"),
+            ]:
+                head = (site / page).read_text().split("</head>")[0]
+                self.assertIn(f'property="og:url" content="{base}{slug}"', head)
+                self.assertIn(f'property="og:image" content="{base}{image}"', head)
+                self.assertIn(f'name="twitter:image" content="{base}{image}"', head)
+                self.assertIn('name="twitter:card" content="summary_large_image"', head)
+                data = (site / image).read_bytes()
+                self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertEqual(struct.unpack(">II", data[16:24]), (1200, 630))
+            with (site / "results.csv").open(encoding="utf-8-sig") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual(len(rows), 33)
+            self.assertEqual((site / "index.html").read_text().count("<details "), 33)
+            self.assertEqual(
+                [row["article"] for row in rows],
+                [
+                    row["article"]
+                    for row in json.loads((site / "results.json").read_text())
+                ],
+            )
+            self.assertFalse(any(r["article"] == "공직선거법 제15조" for r in rows))
+            self.assertEqual(sum(bool(r["review"]) for r in rows), 2)
+            self.assertEqual(sum(bool(r["witness"]) for r in rows), 6)
+            self.assertFalse(
+                any(
+                    v.startswith(("=", "+", "-", "@"))
+                    for row in rows
+                    for v in row.values()
+                )
+            )
+            self.assertNotIn("<script>", render({**rows[0], "reason": "<script>"}))

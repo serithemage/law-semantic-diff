@@ -7,10 +7,9 @@ import tempfile
 from contextlib import closing
 from pathlib import Path
 
-from astra_generate import MODEL
-from compound_generate import generate
-from dual_generate import digest
 from lawdiff import unique_keys
+from lawdiff.generation import MODEL, generate
+from lawdiff.io import digest
 
 PROMPT = Path(__file__).with_name("review.txt")
 

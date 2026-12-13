@@ -1,6 +1,6 @@
 # 공직선거법 연령 요건 소급 검증
 
-저장소 루트에서 `uv run --locked election_check.py`를 실행한다.
+저장소 루트에서 `uv run --locked python -m experiments.election`를 실행한다.
 기대 집합과 다른 항목이 있으면 해당 항목과 차이를 출력하고 종료 코드 1을 반환한다.
 
 ## 근거와 재현 결과
