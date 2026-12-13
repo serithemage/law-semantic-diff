@@ -66,7 +66,9 @@ def harness(scope, points):
     ]
     lines.append("scope CrossCheck:")
     for i, point in enumerate(points):
-        args = " ".join(f"-- {k}: ({v})" for k, v in point.items())
+        args = " ".join(
+            f"-- {'elapsed_days' if k == 'day' else k}: ({v})" for k, v in point.items()
+        )
         for side in ("prior", "revised"):
             lines.append(
                 f"  definition case_{i}_{side} equals (output of {scope} with {{ {args} }}).{side}"
@@ -95,7 +97,8 @@ def execute(source):
                 "exec",
                 "--",
                 "catala",
-                "test-scope",
+                "interpret",
+                "-s",
                 "CrossCheck",
                 "/check.catala_en",
             ],

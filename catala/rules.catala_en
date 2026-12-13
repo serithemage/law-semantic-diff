@@ -4,7 +4,7 @@
 declaration scope Transition:
   input income content integer
   input existing content integer
-  input day content integer
+  input elapsed_days content integer
   output prior content boolean
   output revised content boolean
 
@@ -14,7 +14,7 @@ scope Transition:
   definition revised equals income < 45000000
   exception new_limit
   definition revised under condition
-    day < 0 or (existing = 1 and day < 90)
+    elapsed_days < 0 or (existing = 1 and elapsed_days < 90)
   consequence equals prior
 ```
 
