@@ -1,0 +1,13 @@
+{
+  "domain": {"age": [0, 120], "paragraph": [1, 3]},
+  "before": {"any": [
+    {"all": [["paragraph", "==", 1], ["age", ">=", 40]]},
+    {"all": [["paragraph", "==", 2], ["age", ">=", 25]]},
+    {"all": [["paragraph", "==", 3], ["age", ">=", 25]]}
+  ]},
+  "after": {"any": [
+    {"all": [["paragraph", "==", 1], ["age", ">=", 40]]},
+    {"all": [["paragraph", "==", 2], ["age", ">=", 18]]},
+    {"all": [["paragraph", "==", 3], ["age", ">=", 18]]}
+  ]}
+}

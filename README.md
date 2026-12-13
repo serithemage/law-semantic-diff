@@ -59,3 +59,11 @@ uv run --locked ruff format --check .
 
 법령 원문을 사람이 정수 조건으로 옮겨야 한다. 원문 해석의 정확성, 시행일과 경과조치,
 실제 영향 인구는 검증 범위 밖이다. 두 명세가 모두 지급 대상을 누락해도 서로 동등할 수 있다.
+
+## 실제 개정 사례
+
+[공직선거법 연령 요건 소급 검증](examples/election/README.md)에서 2020년과 2022년 개정의 근거와 결과를 확인할 수 있다.
+
+```sh
+uv run --locked election_check.py
+```
