@@ -93,6 +93,8 @@ def build(out, explorer):
         template.replace("<!--ROWS-->", "\n".join(map(render, items)))
     )
     shutil.copyfile(explorer, out / "map.html")
+    for image in ("share-report.png", "share-map.png"):
+        shutil.copyfile(HERE / image, out / image)
     (out / "results.json").write_text(
         json.dumps(items, ensure_ascii=False, indent=2) + "\n"
     )

@@ -1,5 +1,6 @@
 import csv
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,14 +13,36 @@ class PublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
             graph = path / "graph.html"
-            graph.write_text("<p>map</p>")
+            graph.write_text(
+                (Path(__file__).parent / "national/explorer.html").read_text()
+            )
             site = path / "site"
             build(site, graph)
             self.assertEqual(
                 {p.name for p in site.iterdir()},
-                {"index.html", "map.html", "results.csv", "results.json"},
+                {
+                    "index.html",
+                    "map.html",
+                    "results.csv",
+                    "results.json",
+                    "share-report.png",
+                    "share-map.png",
+                },
             )
             self.assertEqual((site / "map.html").read_text(), graph.read_text())
+            base = "https://serithemage.github.io/law-semantic-diff/"
+            for page, slug, image in [
+                ("index.html", "", "share-report.png"),
+                ("map.html", "map.html", "share-map.png"),
+            ]:
+                head = (site / page).read_text().split("</head>")[0]
+                self.assertIn(f'property="og:url" content="{base}{slug}"', head)
+                self.assertIn(f'property="og:image" content="{base}{image}"', head)
+                self.assertIn(f'name="twitter:image" content="{base}{image}"', head)
+                self.assertIn('name="twitter:card" content="summary_large_image"', head)
+                data = (site / image).read_bytes()
+                self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertEqual(struct.unpack(">II", data[16:24]), (1200, 630))
             with (site / "results.csv").open(encoding="utf-8-sig") as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 33)

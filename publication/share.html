@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>Law Semantic Diff · 공유 이미지 원본</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;color:#fff}
+main{background:radial-gradient(ellipse at 85% 45%,#214952,transparent 56%),#112936;position:relative;overflow:hidden;width:1200px;height:630px;padding:69px 80px}
+header{display:flex;align-items:center;gap:15px;font-weight:700;font-size:33px;letter-spacing:-.8px}
+h1{margin:66px 0 47px;font-size:90px;letter-spacing:-5px;line-height:1.12;font-weight:800}
+em{color:#73e8bf;font-style:normal}
+footer{font-size:32px;letter-spacing:-1px;color:#e0eeef;font-weight:550}
+footer i{display:inline-block;height:24px;border-right:2px solid #65808a;margin:0 19px -2px}
+.graph{position:absolute;right:0;top:0}
+.map,#map .report{display:none}
+#map .map{display:block}
+.sheet{position:absolute;top:126px;left:737px;width:304px;height:378px;border-radius:22px;background:#f2f6f5;box-shadow:0 16px 30px #0418214a;transform:rotate(6deg);padding:35px 28px}
+.back{transform:rotate(-7deg) translate(-26px,7px);background:#7ca7af;border:2px solid #bad9dc}
+.bar{height:12px;background:#acbfc4;width:100%;border-radius:4px;margin:12px 0}
+.line{display:flex;align-items:center;border-radius:9px;height:78px;font-size:53px;letter-spacing:-2px;font-weight:800;padding:0 18px;gap:22px}
+.line b{font:600 39px/1 monospace}
+.old{color:#8e4040;background:#ffe0dc;margin:25px 0 9px}.old span{text-decoration:line-through;text-decoration-thickness:4px}
+.new{background:#a7f4d4;color:#005546;margin-bottom:24px}
+</style>
+<main>
+<header><svg width="47" viewBox="0 0 40 36"><path d="M3 3h24v5H3zm0 11h15v5H3zm0 11h9v5H3z" fill="white"/><path d="M28 14v18m-9-9h18" stroke="#73e8bf" stroke-width="5"/></svg>Law Semantic Diff</header>
+<div class="report"><h1>선거권 연령을<br><em>한 살 낮추면?</em></h1><footer>가상 개정 실험<i></i>후보 조문 33건 추적</footer></div>
+<div class="map"><h1>대한민국<br><em>법령 연결 지도</em></h1><footer>중앙 법령 5,643건<i></i>참조 관계 탐색</footer></div>
+<svg class="graph" width="600" height="630" viewBox="0 0 600 630">
+<defs>
+<pattern id="pattern" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#a5d5da" opacity=".22"/></pattern>
+<g id="node"><circle r="17" fill="#214952" stroke="#6ae3bc" stroke-width="3"/><circle r="7" fill="#6ae3bc"/></g>
+</defs>
+<rect width="600" height="630" fill="url(#pattern)"/>
+<g stroke="#72bfb4" stroke-width="2.5" fill="none"><path d="M-20 20H70Q105 20 105 55V100Q105 165 220 165M-10 325H65Q100 325 100 290V240Q100 205 135 205H300M575 -10V55Q575 85 540 85H410Q370 85 370 135V270H510Q550 270 550 230V195Q550 160 615 160M-10 433H61Q120 433 120 500V552Q120 576 160 576H240Q280 576 280 632M330 400H465Q510 400 510 445V530Q510 560 620 560M495 400H625"/></g>
+<g><use href="#node" x="105" y="100"/><use href="#node" x="65" y="325"/><use href="#node" x="510" y="85"/><use href="#node" x="550" y="216"/><use href="#node" x="510" y="500"/><use href="#node" x="120" y="537"/><use href="#node" x="568" y="400"/></g>
+</svg>
+<div class="sheet back"></div>
+<div class="sheet"><div class="bar" style="width:54%;background:#214952"></div><div class="bar"></div>
+<div class="report"><div class="line old"><b>−</b><span>18세</span></div><div class="line new"><b>+</b>17세</div></div>
+<div class="map"><svg width="248" height="186" style="margin:3px 0 5px">
+<path d="M42 41L122 93L206 36M44 146L122 93L211 145M122 93V17" fill="none" stroke="#14816d" stroke-width="6"/>
+<g fill="#163b47"><circle cx="42" cy="41" r="15"/><circle cx="206" cy="36" r="15"/><circle cx="122" cy="17" r="13"/><circle cx="44" cy="146" r="15"/><circle cx="211" cy="145" r="15"/></g>
+<circle cx="122" cy="93" r="29" stroke="#006852" stroke-width="6" fill="#73e8bf"/></svg></div>
+<div class="bar"></div><div class="bar" style="width:65%"></div></div>
+</main><script>if(location.hash==="#map")document.body.id="map"</script></html>
