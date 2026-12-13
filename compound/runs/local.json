@@ -1,0 +1,5 @@
+{
+  "model": "gpt-6.3-astra",
+  "prompt_sha256": "7e6b43875be4f999538a8115f36aa6c36ae88b2275a5a8f8dfa4dc94287bef88",
+  "raw": "{\"domain\":{\"age\":[0,120],\"days_from_effect\":[-365,365],\"registration_days\":[0,36500],\"special_return\":[0,1],\"registered_since_roll\":[0,1],\"citizen\":[0,1]},\"rules\":{\"registration_requirement\":{\"base\":[\"registration_days\",\">=\",60],\"unless\":[\"special_return\",\"==\",1],\"then\":[\"registered_since_roll\",\"==\",1]},\"common_requirements\":{\"all\":[[\"citizen\",\"==\",1],{\"ref\":\"registration_requirement\"}]},\"old_eligibility\":{\"all\":[{\"ref\":\"common_requirements\"},[\"age\",\">=\",25]]},\"amended_eligibility\":{\"all\":[{\"ref\":\"common_requirements\"},[\"age\",\">=\",18]]}},\"before\":{\"ref\":\"old_eligibility\"},\"after\":{\"base\":{\"ref\":\"old_eligibility\"},\"unless\":[\"days_from_effect\",\">=\",0],\"then\":{\"ref\":\"amended_eligibility\"}}}"
+}

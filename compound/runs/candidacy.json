@@ -1,0 +1,5 @@
+{
+  "model": "gpt-6.3-astra",
+  "prompt_sha256": "58995b966be8d6854265793b362cc66037ee81cb255d5664d24e13b9bc5b3e73",
+  "raw": "{\"domain\":{\"age\":[0,120],\"paragraph\":[1,3]},\"rules\":{\"president\":{\"all\":[[\"paragraph\",\"==\",1],[\"age\",\">=\",40]]},\"other_offices\":{\"any\":[[\"paragraph\",\"==\",2],[\"paragraph\",\"==\",3]]},\"old_age_requirement\":[\"age\",\">=\",25],\"amended_age_requirement\":[\"age\",\">=\",18]},\"before\":{\"any\":[{\"ref\":\"president\"},{\"all\":[{\"ref\":\"other_offices\"},{\"ref\":\"old_age_requirement\"}]}]},\"after\":{\"any\":[{\"ref\":\"president\"},{\"all\":[{\"ref\":\"other_offices\"},{\"ref\":\"amended_age_requirement\"}]}]}}"
+}

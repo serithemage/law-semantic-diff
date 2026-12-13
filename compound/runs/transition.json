@@ -1,0 +1,5 @@
+{
+  "model": "gpt-6.3-astra",
+  "prompt_sha256": "e661ba36a684e40e0e32434ed0f7a5026e472535ce91bee741275fafd091bc03",
+  "raw": "{\"domain\":{\"income\":[0,1000000000],\"existing\":[0,1],\"day\":[-365,365]},\"rules\":{\"old_income_requirement\":[\"income\",\"<\",50000000],\"amended_income_requirement\":[\"income\",\"<\",45000000],\"transitional_exception\":{\"all\":[[\"existing\",\"==\",1],[\"day\",\">=\",0],[\"day\",\"<\",90]]}},\"before\":{\"ref\":\"old_income_requirement\"},\"after\":{\"base\":{\"ref\":\"old_income_requirement\"},\"unless\":[\"day\",\">=\",0],\"then\":{\"base\":{\"ref\":\"amended_income_requirement\"},\"unless\":{\"ref\":\"transitional_exception\"},\"then\":{\"ref\":\"old_income_requirement\"}}}}"
+}

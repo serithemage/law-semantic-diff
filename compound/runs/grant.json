@@ -1,0 +1,5 @@
+{
+  "model": "gpt-6.3-astra",
+  "prompt_sha256": "2e950ac6bb159b731d00e5fd8f9c75dac6636cafd21c038a5636f92cabb4f326",
+  "raw": "{\"domain\":{\"years\":[0,30],\"points\":[0,100],\"suspended\":[0,1],\"waiver\":[0,1],\"fraud\":[0,1]},\"rules\":{\"standardEligibility\":{\"all\":[[\"years\",\">=\",3],[\"points\",\">=\",80]]},\"suspensionExclusion\":{\"base\":{\"ref\":\"standardEligibility\"},\"unless\":[\"suspended\",\"==\",1],\"then\":[\"suspended\",\"==\",0]},\"fraudExclusion\":[\"fraud\",\"==\",0],\"waiverEligibility\":{\"base\":{\"ref\":\"suspensionExclusion\"},\"unless\":[\"waiver\",\"==\",1],\"then\":[\"points\",\">\",60]}},\"before\":{\"all\":[{\"ref\":\"fraudExclusion\"},{\"ref\":\"suspensionExclusion\"}]},\"after\":{\"all\":[{\"ref\":\"fraudExclusion\"},{\"ref\":\"waiverEligibility\"}]}}"
+}

@@ -13,3 +13,4 @@ uv run --locked lawdiff.py examples/transition.json --fail-on gained
 uv run --locked benchmark_age.py --check
 uv run --locked dual_check.py --check > /dev/null
 uv run --locked cross_check.py --check > /dev/null
+uv run --locked compound_check.py

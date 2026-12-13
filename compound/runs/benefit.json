@@ -1,0 +1,5 @@
+{
+  "model": "gpt-6.3-astra",
+  "prompt_sha256": "0e796d3451f5eb799e000685b7054f367c21806d6ee08fcc4be2a18586cd3172",
+  "raw": "{\"domain\":{\"age\":[0,120],\"income\":[0,1000000000]},\"rules\":{\"old_eligibility\":{\"all\":[[\"age\",\">=\",65],[\"income\",\"<\",50000000]]},\"amended_eligibility\":{\"all\":[[\"age\",\">=\",63],[\"income\",\"<\",45000000]]}},\"before\":{\"ref\":\"old_eligibility\"},\"after\":{\"ref\":\"amended_eligibility\"}}"
+}

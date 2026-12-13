@@ -1,0 +1,6 @@
+{
+  "domain":{"years":[0,30],"points":[0,100],"suspended":[0,1],"waiver":[0,1],"fraud":[0,1]},
+  "rules":{"ordinary":{"all":[["years",">=",3],["points",">=",80],["suspended","==",0]]}},
+  "before":{"all":[["fraud","==",0],{"ref":"ordinary"}]},
+  "after":{"all":[["fraud","==",0],{"any":[{"all":[["waiver","==",0],{"ref":"ordinary"}]},{"all":[["waiver","==",1],["points",">=",61]]}]}]}
+}

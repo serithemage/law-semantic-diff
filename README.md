@@ -126,3 +126,7 @@ Apple Intelligence를 지원하는 Mac에서는 `uv run --locked dual_live.py ex
 
 [GPT-6.3-Astra와 Apple 모델 비교](cross_model/README.md)에서 명세의 한국어 복원문과 입력 조건을 대조한다.
 저장된 결과는 `uv run --locked cross_check.py --check`로 검증한다. 새 입력을 처리하는 --live 옵션은 원문을 GPT-6.3-Astra에 전송한다.
+
+## 복합 명세 생성
+
+[GPT-6.3-Astra 복합 규정 실험](compound/README.md)은 연령·소득, 예외, 다른 규정 참조와 경과조치를 다룬다. 저장된 5개 응답을 검증하려면 `uv run --locked compound_check.py`를 실행한다.
