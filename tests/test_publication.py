@@ -5,10 +5,23 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from publication.build import build, render
+from publication.build import build, render, voting_examples
 
 
 class PublicationTests(unittest.TestCase):
+    def test_voting_examples(self):
+        self.assertEqual(
+            voting_examples(),
+            {
+                "16-0": [False, False],
+                "16-1": [False, False],
+                "17-0": [False, False],
+                "17-1": [False, True],
+                "18-0": [False, False],
+                "18-1": [True, True],
+            },
+        )
+
     def test_static_package(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)
@@ -33,6 +46,14 @@ class PublicationTests(unittest.TestCase):
             )
             self.assertEqual((site / "map.html").read_text(), graph.read_text())
             report = (site / "index.html").read_text()
+            self.assertIn('href="#principle"', report)
+            self.assertLess(
+                report.index('id="purpose"'), report.index('id="principle"')
+            )
+            self.assertLess(
+                report.index('id="principle"'), report.index('id="results"')
+            )
+            self.assertIn("const votes=" + json.dumps(voting_examples()) + ";", report)
             self.assertIn('href="#audience"', report)
             self.assertIn('id="audience"', report)
             self.assertEqual(report.count("<dt>"), 8)

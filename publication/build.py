@@ -8,6 +8,9 @@ from collections import Counter
 from html import escape
 from pathlib import Path
 
+from lawdiff import compare
+from lawdiff.io import read
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LABELS = {"changed": "판정 변화", "review": "검토 필요", "unrelated": "근거 부족"}
@@ -74,6 +77,37 @@ def render(row):
     <a href="{a["source"]}">국가법령정보센터에서 해당 법령 보기 ↗</a></div></details>'''
 
 
+def voting_examples():
+    """Evaluate the recorded referendum predicate on each input before publishing."""
+    model = json.loads(read(ROOT / "impact/records/001.json")["raw"])
+    predicate = model["decisions"]["001723:9"]["predicate"]
+    original = model["rules"]
+    revised = {**original, "changed": model["replacement"]}
+    examples = {}
+    for age in (16, 17, 18):
+        for citizen in (0, 1):
+            # With age fixed, the first predicate is always false. A gain means
+            # that the referendum predicate is true at this input.
+            fixed = {
+                **model["domain"],
+                "age": [age, age],
+                "citizen": [citizen, citizen],
+            }
+            examples[f"{age}-{citizen}"] = [
+                compare(
+                    {
+                        "domain": fixed,
+                        "rules": rules,
+                        "before": ["age", "!=", age],
+                        "after": predicate,
+                    }
+                )["gained"]
+                is not None
+                for rules in (original, revised)
+            ]
+    return examples
+
+
 def build(out, explorer):
     report = json.loads((ROOT / "impact/results.json").read_text())
     items = list(entries(report))
@@ -88,6 +122,9 @@ def build(out, explorer):
     template = (HERE / "index.html").read_text()
     if template.count("<!--ROWS-->") != 1:
         raise ValueError("missing results section")
+    if template.count("/*VOTES*/null") != 1:
+        raise ValueError("missing voting example")
+    template = template.replace("/*VOTES*/null", json.dumps(voting_examples()))
     out.mkdir(exist_ok=False)
     (out / "index.html").write_text(
         template.replace("<!--ROWS-->", "\n".join(map(render, items)))

@@ -29,7 +29,7 @@ jobs:
           uv run --locked python -m national.impact impact/proposal.json --depth 2 --records impact/records > replay.json
           jq -e '.candidates == 33 and .counts == {"changed":6,"review":2,"unrelated":25} and .results["001723:9"].delta.gained == {"age":17,"citizen":1} and .results["001725:38"].status == "review"' replay.json
       - name: Build static research report
-        run: uv run --locked python publication/build.py _site
+        run: uv run --locked python -m publication.build _site
       - uses: actions/upload-pages-artifact@v5
         if: github.repository == 'serithemage/law-semantic-diff' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_PAGES == 'true'
         with:
