@@ -30,6 +30,14 @@ class PublicationTests(unittest.TestCase):
                 },
             )
             self.assertEqual((site / "map.html").read_text(), graph.read_text())
+            report = (site / "index.html").read_text()
+            self.assertIn('href="#audience"', report)
+            self.assertIn('id="audience"', report)
+            self.assertEqual(report.count("<dt>"), 8)
+            readme = (Path(__file__).parent / "README.md").read_text()
+            self.assertIn("## 누구에게 유용할까?", readme)
+            for role in report.split("<dt>")[1:]:
+                self.assertIn(role.split("</dt>")[0], readme)
             base = "https://serithemage.github.io/law-semantic-diff/"
             for page, slug, image in [
                 ("index.html", "", "share-report.png"),
