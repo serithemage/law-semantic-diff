@@ -98,6 +98,8 @@ def execute(source):
                 "--",
                 "catala",
                 "interpret",
+                "--no-stdlib",
+                "--color=never",
                 "-s",
                 "CrossCheck",
                 "/check.catala_en",
