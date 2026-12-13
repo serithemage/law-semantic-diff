@@ -30,7 +30,7 @@ jobs:
           jq -e '.candidates == 33 and .counts == {"changed":6,"review":2,"unrelated":25} and .results["001723:9"].delta.gained == {"age":17,"citizen":1} and .results["001725:38"].status == "review"' replay.json
       - name: Build static research report
         run: uv run --locked python publication/build.py _site
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: github.repository == 'serithemage/law-semantic-diff' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.PUBLISH_PAGES == 'true'
         with:
           path: _site
@@ -50,7 +50,7 @@ jobs:
     steps:
       - name: Deploy report
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
   catala:
     if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
