@@ -6,3 +6,5 @@ __pycache__/
 /national-data/
 /national.html
 /national.building-journal
+/national/snapshot/*.jsonl.gz
+/_site/

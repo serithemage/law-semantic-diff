@@ -20,10 +20,10 @@
 
 ## 오프라인 사용
 
-저장소 루트에서 다음을 실행한다. 이미 national.sqlite가 있다면 첫 명령을 생략한다. 압축본은 약 55 MiB, 복원하면 약 344 MiB다. 기본 사용에는 인증키가 필요 없다.
+저장소 루트에서 다음을 실행한다. 이미 national.sqlite가 있다면 첫 명령을 생략한다. --download는 없는 파일만 [GitHub Releases](https://github.com/serithemage/law-semantic-diff/releases/tag/data-2026-12-13)에서 내려받는다. 네 파일이 national/snapshot에 있으면 오프라인으로 복원할 수 있다. 압축본은 약 55 MiB, 복원하면 약 344 MiB다. 기본 사용에는 인증키가 필요 없다.
 
 ```sh
-uv run --locked python -m national.portable national.sqlite
+uv run --locked python -m national.portable national.sqlite --download
 uv run --locked python -m national.check national.sqlite
 uv run --locked python -m national.explorer national.sqlite national.html
 ```

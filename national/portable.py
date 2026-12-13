@@ -5,6 +5,8 @@ import gzip
 import hashlib
 import json
 import sqlite3
+import subprocess
+import tempfile
 from contextlib import closing
 from pathlib import Path
 
@@ -36,6 +38,39 @@ def pack(db, folder):
     (folder / "sha256.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 
+def download(folder):
+    manifest = json.loads((folder / "sha256.json").read_text())
+    base_url = "https://github.com/serithemage/law-semantic-diff/releases/download/data-2026-12-13"
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        for table in TABLES:
+            filename = table + ".jsonl.gz"
+            target = folder / filename
+            if target.exists():
+                continue
+            part = Path(tmp) / filename
+            subprocess.run(
+                [
+                    "curl",
+                    "--proto",
+                    "=https",
+                    "--proto-redir",
+                    "=https",
+                    "-fsSL",
+                    "--retry",
+                    "2",
+                    "--max-time",
+                    "300",
+                    f"{base_url}/{filename}",
+                    "-o",
+                    str(part),
+                ],
+                check=True,
+            )
+            if checksum(part) != manifest[table]:
+                raise ValueError(f"invalid release checksum: {filename}")
+            part.replace(target)
+
+
 def restore(db, folder):
     manifest = json.loads((folder / "sha256.json").read_text())
     db.executescript(SCHEMA)
@@ -55,7 +90,9 @@ def restore(db, folder):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("db", type=Path)
-    parser.add_argument("--pack", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pack", action="store_true")
+    mode.add_argument("--download", action="store_true")
     args = parser.parse_args()
     if args.pack:
         with closing(
@@ -65,6 +102,8 @@ if __name__ == "__main__":
     else:
         if args.db.exists():
             parser.error("use a new database path")
+        if args.download:
+            download(BASE)
         tmp = args.db.with_suffix(".restoring")
         with closing(sqlite3.connect(tmp)) as db:
             restore(db, BASE)

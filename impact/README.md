@@ -22,7 +22,7 @@
 
 ## 사용법
 
-저장소 루트에서 실행한다. 데이터베이스가 없으면 먼저 `uv run --locked python -m national.portable national.sqlite`로 복원한다.
+저장소 루트에서 실행한다. 데이터베이스가 없으면 먼저 `uv run --locked python -m national.portable national.sqlite --download`로 복원한다.
 
 ```sh
 uv run --locked python -m national.impact impact/proposal.json --depth 2
