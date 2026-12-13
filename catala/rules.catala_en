@@ -1,0 +1,47 @@
+# 가상지원법 제3조와 부칙
+
+```catala
+declaration scope Transition:
+  input income content integer
+  input existing content integer
+  input day content integer
+  output prior content boolean
+  output revised content boolean
+
+scope Transition:
+  definition prior equals income < 50000000
+  label new_limit
+  definition revised equals income < 45000000
+  exception new_limit
+  definition revised under condition
+    day < 0 or (existing = 1 and day < 90)
+  consequence equals prior
+```
+
+# 공직선거법 제16조 제3항과 법률 제18790호 부칙 제1조
+
+```catala
+declaration scope LocalElection:
+  input age content integer
+  input days_from_effect content integer
+  input registration_days content integer
+  input special_return content integer
+  input registered_since_roll content integer
+  input citizen content integer
+  internal registered content boolean
+  output prior content boolean
+  output revised content boolean
+
+scope LocalElection:
+  label ordinary
+  definition registered equals registration_days >= 60
+  exception ordinary
+  definition registered under condition special_return = 1
+  consequence equals registered_since_roll = 1
+  definition prior equals (citizen = 1) and registered and (age >= 25)
+  label previous
+  definition revised equals prior
+  exception previous
+  definition revised under condition days_from_effect >= 0
+  consequence equals (citizen = 1) and registered and (age >= 18)
+```
