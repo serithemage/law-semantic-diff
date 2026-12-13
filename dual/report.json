@@ -1,0 +1,433 @@
+{
+  "direct": {
+    "vote05/long": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "vote05/short": {
+      "json": {
+        "before": {
+          "left_only": 19
+        }
+      },
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "vote20/long": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "vote20/short": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "candidate/long": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "candidate/short": {
+      "json": {
+        "before": {
+          "left_only": 18
+        },
+        "after": {
+          "right_only": 18
+        }
+      },
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "party/long": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "party/short": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "referendum/long": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "referendum/short": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "adult/long": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "adult/short": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "female/long": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "female/short": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "male/long": {
+      "json": {},
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    },
+    "male/short": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "unexpected Catala syntax"
+      },
+      "status": "invalid"
+    }
+  },
+  "guided": {
+    "vote05/long": {
+      "json": {},
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "vote05/short": {
+      "json": {
+        "before": {
+          "left_only": 19
+        }
+      },
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "vote20/long": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    },
+    "vote20/short": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    },
+    "candidate/long": {
+      "json": {},
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "candidate/short": {
+      "json": {
+        "before": {
+          "left_only": 18
+        },
+        "after": {
+          "right_only": 18
+        }
+      },
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "party/long": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "party/short": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    },
+    "referendum/long": {
+      "json": {},
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "referendum/short": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    },
+    "adult/long": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "adult/short": {
+      "json": {},
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "female/long": {
+      "json": {},
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "female/short": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "male/long": {
+      "json": {},
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    },
+    "male/short": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "error": "CalledProcessError"
+      },
+      "status": "invalid"
+    }
+  },
+  "structured": {
+    "vote05/long": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 19
+        }
+      }
+    },
+    "vote05/short": {
+      "json": {
+        "before": {
+          "left_only": 19
+        }
+      },
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "before": {
+          "left_only": 19
+        },
+        "after": {
+          "left_only": 19
+        }
+      }
+    },
+    "vote20/long": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    },
+    "vote20/short": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    },
+    "candidate/long": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 18
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 18
+        }
+      }
+    },
+    "candidate/short": {
+      "json": {
+        "before": {
+          "left_only": 18
+        },
+        "after": {
+          "right_only": 18
+        }
+      },
+      "catala": {},
+      "status": "disagree",
+      "witness": {
+        "before": {
+          "left_only": 18
+        },
+        "after": {
+          "right_only": 18
+        }
+      }
+    },
+    "party/long": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {},
+      "status": "invalid"
+    },
+    "party/short": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    },
+    "referendum/long": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 18
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 18
+        }
+      }
+    },
+    "referendum/short": {
+      "json": {},
+      "catala": {
+        "error": "refusal"
+      },
+      "status": "invalid"
+    },
+    "adult/long": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "invalid"
+    },
+    "adult/short": {
+      "json": {},
+      "catala": {
+        "after": {
+          "right_only": 19
+        }
+      },
+      "status": "disagree",
+      "witness": {
+        "after": {
+          "left_only": 19
+        }
+      }
+    },
+    "female/long": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    },
+    "female/short": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {},
+      "status": "invalid"
+    },
+    "male/long": {
+      "json": {},
+      "catala": {},
+      "status": "correct"
+    },
+    "male/short": {
+      "json": {
+        "error": "invalid age rule"
+      },
+      "catala": {},
+      "status": "invalid"
+    }
+  }
+}
