@@ -1,5 +1,16 @@
 # Law Semantic Diff
 
+## 개정안에서 반례까지
+
+[가상 개정안의 영향 분석](impact/README.md) · [33개 후보별 결과](impact/report.md)
+
+전국 그래프에서 개정 조문을 역추적하고 GPT-6.3-Astra가 생성한 명세를 Z3로 비교한다. 아래 명령은 저장된 응답을 사용한다. 데이터베이스가 있으면 복원을 생략한다.
+
+```sh
+uv run --locked python -m national.portable national.sqlite
+uv run --locked python -m national.impact impact/proposal.json --depth 2 --records impact/records --markdown
+```
+
 ## 대한민국 법령 의존성 그래프
 
 [분석 범위와 조회 방법](national/README.md) · [유형별 통계](national/summary.json)
