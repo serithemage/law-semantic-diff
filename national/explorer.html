@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대한민국 법령 연결 지도</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142d44;background:#f5f8fa;font:15px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif}
+main{max-width:1320px;padding:28px 4vw;margin:auto}
+header,.bar,.title,.row,.links{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;flex-wrap:wrap;margin-bottom:22px}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-1.5px}h2{font-size:23px;line-height:1.38;overflow-wrap:anywhere}h3{font-size:16px}
+small,.sub{font-size:13px;color:#516679}button,input,select{font:inherit;color:inherit}
+input,select{border:1px solid #c3d0d9;border-radius:6px;background:white;padding:10px}
+input{min-width:0;width:100%}form{display:flex;gap:6px;flex:1;max-width:600px}
+button{border:0;background:none;cursor:pointer}button:hover,a:hover{text-decoration:underline}button:focus-visible,a:focus-visible{outline:3px solid #f9af30}
+form button{background:#1748ac;color:white;padding:0 20px;border-radius:6px;white-space:nowrap}
+.bar{border-block:1px solid #cbd6df;padding:14px 0;flex-wrap:wrap}.bar label{margin-left:auto}
+#matches{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#matches button{color:#164baa;background:#e2ecfb;padding:5px 12px}
+.network{position:relative;display:grid;grid-template-columns:32% 24% 32%;gap:6%;align-items:center;margin:24px 0}
+svg{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:-1}
+aside{background:#16334d;padding:24px 20px;color:white;border-radius:10px;text-align:center}
+aside small,aside a{color:#b9e9ed}aside h2{margin:10px 0 13px}aside a{display:block;margin-top:17px;font-size:13px}
+.title{justify-content:space-between;margin-bottom:12px}.title b{font-weight:600;font-size:13px}
+.row{border:1px solid #d7e0e7;background:white;justify-content:space-between;min-height:51px;margin:6px 0;border-radius:6px;padding:6px 12px;gap:4px}
+.row button:first-child{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left;padding:2px 0;flex:1}
+.row button:last-child{color:#194aab;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#incoming .row{border-left:4px solid #087b70}#outgoing .row{border-right:4px solid #275bcc}
+.links{justify-content:center;font-size:13px}.links button:disabled{opacity:.3;cursor:default}
+#detail{background:white;padding:20px;border:1px solid #d7e0e7;margin:18px 0;border-radius:8px;max-height:340px;overflow:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{text-align:left;padding:8px;border-bottom:1px solid #e4ebef}a{color:#1748ac}
+@media(max-width:800px){.network{display:flex;flex-direction:column;gap:20px;align-items:stretch}aside{order:-1}svg{display:none}.bar label{margin:0}.bar{gap:8px}form{min-width:100%}h1{font-size:22px}table{font-size:13px}}
+</style>
+<main>
+<header><div><h1>대한민국 법령 연결 지도</h1><p class="sub" id="summary"></p></div>
+<form id="search"><input id="term" placeholder="법령명 또는 법령 ID" aria-label="법령명 또는 법령 ID" autocomplete="off"><button>찾기</button></form></header>
+<div class="bar"><button id="back">← 이전</button><label for="kind">관계 유형</label><select id="kind"><option value="">전체 유형</option></select><small>법령 간 연결만 표시 · 숫자를 누르면 조문 확인</small></div>
+<div id="matches"></div>
+<section class="network"><svg id="lines"></svg><div id="incoming"></div><aside id="center"></aside><div id="outgoing"></div></section>
+<div id="detail" hidden></div>
+<p class="sub">법령명을 누르면 해당 법령을 중심으로 다시 그립니다. 조문 인용과 문구에 따른 분류는 검토 후보입니다. 위임은 하위 법령명에 따른 추론이며, 법적 효력이나 실제 개정 영향을 보증하지 않습니다.</p>
+</main>
+<script>
+const [catalog,edges]=/*DATA*/null;
+const $=id=>document.getElementById(id), ids=Object.keys(catalog),laws=Object.values(catalog);
+function make(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+function button(text,action){const b=make('button',text);b.onclick=action;return b}
+const fmt=n=>n.toLocaleString('ko-KR'),historyIds=[],per=7;
+let current=ids.indexOf('001725'),pages=[0,0];
+$('summary').textContent='법제처 현행 목록 · 2026. 12. 13. · '+fmt(ids.length)+'건';
+for(const k of [...new Set(edges.map(e=>e[4]))].sort())$('kind').append(new Option(k,k));
+function anchor(i,label){const a=make('a',label);a.href='https://www.law.go.kr/lsInfoP.do?lsiSeq='+laws[i][2];a.target='_blank';a.rel='noopener';return a}
+const article=n=>n==='*'?'법령 전체':n==='0'?'무번호 본문':'제'+n.replace('의','조의')+(n.includes('의')?'':'조');
+function detail(items){
+ const d=$('detail'),[a,b]=items[0];d.hidden=false;d.replaceChildren(make('h3',laws[a][0]+' → '+laws[b][0]+' · '+fmt(items.length)+'건'));
+ const t=document.createElement('table');let tr=t.insertRow();for(const s of ['출발 조문','대상 조문','유형'])tr.append(make('th',s));
+ for(const [x,y,u,v,k] of items){tr=t.insertRow();tr.insertCell().append(anchor(x,article(u)));tr.insertCell().append(anchor(y,article(v)));tr.insertCell().textContent=k}
+ d.append(t);d.scrollTop=0;d.scrollIntoView({block:'nearest'})
+}
+function draw(){
+ const svg=$('lines'),box=svg.getBoundingClientRect(),c=$('center').getBoundingClientRect();svg.replaceChildren();
+ if(!box.width)return;
+ for(const [i,id] of ['incoming','outgoing'].entries()){
+ for(const row of $(id).querySelectorAll('.row')){
+ const r=row.getBoundingClientRect(),x=(i?c.right:r.right)-box.left,y=(i?c.top+c.height/2:r.top+r.height/2)-box.top,
+ u=(i?r.left:c.left)-box.left,v=(i?r.top+r.height/2:c.top+c.height/2)-box.top,m=(x+u)/2;
+ const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+ p.setAttribute('d','M'+x+' '+y+' C'+m+' '+y+' '+m+' '+v+' '+u+' '+v+' m-6 -4 l6 4 -6 4');
+ p.setAttribute('stroke',i?'#507bca':'#359488');p.setAttribute('stroke-width','1.6');p.setAttribute('fill','none');svg.append(p)
+ }}}
+function choose(i,remember=true){if(remember&&current!==i)historyIds.push(current);current=i;pages=[0,0];$('matches').replaceChildren();$('term').value='';render()}
+function render(){
+ $('back').disabled=!historyIds.length;$('detail').hidden=true;
+ const [name,type,mst,date]=laws[current],maps=[new Map(),new Map()];
+ $('center').replaceChildren(make('small',type+' · '+ids[current]),make('h2',name),make('small',date.slice(0,4)+'. '+date.slice(4,6)+'. '+date.slice(6)+' 시행'),anchor(current,'국가법령정보센터 ↗'));
+ for(const e of edges){if($('kind').value&&$('kind').value!==e[4])continue;
+ for(const i of [0,1]){if(e[1-i]!==current)continue;const map=maps[i];if(!map.has(e[i]))map.set(e[i],[]);map.get(e[i]).push(e)}}
+ for(const [i,id] of ['incoming','outgoing'].entries()){
+ const el=$(id),data=[...maps[i]].sort((a,b)=>b[1].length-a[1].length),n=pages[i],total=Math.ceil(data.length/per);
+ const h=make('div','');h.className='title';h.append(make('h3',i?'이 법령이 참조하는 법령 →':'이 법령을 참조하는 법령 →'),make('b',fmt(data.length)+'건'));el.replaceChildren(h);
+ if(!total)el.append(make('small','해당 유형의 연결이 없습니다.'));
+ for(const [idx,items] of data.slice(n*per,(n+1)*per)){const r=make('div','');r.className='row';r.title=laws[idx][0];r.append(button(laws[idx][0],()=>choose(idx)),button(fmt(items.length)+'건',()=>detail(items)));el.append(r)}
+ if(total>1){const p=make('div','');p.className='links';const prev=button('이전',()=>{pages[i]--;render()}),next=button('다음',()=>{pages[i]++;render()});prev.disabled=!n;next.disabled=n+1===total;p.append(prev,make('span',n+1+' / '+total),next);el.append(p)}
+ }draw()
+}
+const clean=s=>s.replace(/\s/g,'').replaceAll('·','ㆍ');
+$('search').onsubmit=e=>{e.preventDefault();const q=clean($('term').value);if(!q)return;
+ const hit=ids.findIndex((id,i)=>id===q||clean(laws[i][0])===q);
+ if(hit>=0)return choose(hit);const m=$('matches');m.replaceChildren();
+ for(let i=0;i<ids.length&&m.childElementCount<18;i++)if(clean(laws[i][0]).includes(q))m.append(button(laws[i][0],()=>choose(i)));
+ if(!m.childElementCount)m.textContent='일치하는 법령이 없습니다.'};
+$('back').onclick=()=>{if(historyIds.length)choose(historyIds.pop(),false)};
+$('kind').onchange=()=>{pages=[0,0];render()};window.onresize=draw;render()
+</script></html>

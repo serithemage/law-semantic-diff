@@ -1,0 +1,79 @@
+"""Fetch public fields only. Credentials go to curl on stdin and never into the archive."""
+
+import argparse
+import json
+import os
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+PIN = "325ccb98a77793892148cff3916654fc328e0219"
+
+
+def api(endpoint, **params):
+    secret = os.environ["LAW_OC"].strip()
+    if not secret:
+        raise ValueError("missing LAW_OC")
+    cmd = [
+        "curl",
+        "-fsS",
+        "--max-time",
+        "60",
+        "--retry",
+        "2",
+        "-G",
+        "--data-urlencode",
+        "OC@-",
+        "--data-urlencode",
+        "type=XML",
+    ]
+    for key, value in params.items():
+        cmd.extend(["--data-urlencode", f"{key}={value}"])
+    cmd.append(f"https://www.law.go.kr/DRF/{endpoint}.do")
+    data = subprocess.run(
+        cmd, input=secret.encode(), capture_output=True, check=True
+    ).stdout
+    return ET.fromstring(data)
+
+
+def inventory():
+    rows = {}
+    page = 1
+    while True:
+        root = api("lawSearch", target="law", nw=3, display=100, page=page)
+        total = int(root.findtext("totalCnt"))
+        if not root.findall("law"):
+            raise ValueError("empty page")
+        for law in root.findall("law"):
+            if law.findtext("현행연혁코드") != "현행":
+                raise ValueError("unexpected status")
+            row = {
+                k: (law.findtext(k) or "").strip()
+                for k in [
+                    "법령ID",
+                    "법령일련번호",
+                    "법령명한글",
+                    "법령약칭명",
+                    "시행일자",
+                    "법령구분명",
+                    "소관부처명",
+                ]
+            }
+            rows[row["법령ID"]] = row
+        if page * 100 >= total:
+            break
+        page += 1
+        time.sleep(0.15)
+    if len(rows) != total:
+        raise ValueError((len(rows), total))
+    return rows
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    rows = inventory()
+    args.output.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
+    print(len(rows))
