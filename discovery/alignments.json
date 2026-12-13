@@ -1,0 +1,16 @@
+{
+  "marriage":{"age":"age_years"},
+  "assembly": {
+    "age":"age",
+    "citizen":"is_national",
+    "days_from_effect":"days_from_effective_date"
+  },
+  "local": {
+    "age":"age_years",
+    "citizen":"is_citizen",
+    "days_from_effect":"election_day_offset",
+    "registration_days":"registration_days",
+    "registered_since_roll":"registered_from_roll_reference",
+    "special_return":{"all":[["official_overseas_dispatch","==",1],["returned_by_election","==",1],["return_day",">",-60]]}
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "domain":{"age":[0,120],"citizen":[0,1],"days_from_effect":[-365,365]},
+  "before":{"all":[["citizen","==",1],["age",">=",25]]},
+  "after":{"all":[["citizen","==",1],{"any":[["age",">=",25],{"all":[["age",">=",18],["days_from_effect",">=" ,0]]}]}]}
+}

@@ -1,0 +1,108 @@
+{
+  "assembly": {
+    "fields": 3,
+    "references": 5,
+    "unresolved": [
+      "제16조제3항의 본문은 제공되지 않았으며 모델 대상에서 제외한다.",
+      "나이의 산정 방법과 기준일, 국민 해당 여부의 판단 기준은 제공되지 않았다.",
+      "제공된 제16조제2항 이외의 피선거권 제한 요건은 반영하지 않는다."
+    ],
+    "amendment": {
+      "equivalent": false,
+      "gained": {
+        "age": 18,
+        "is_national": 1,
+        "days_from_effective_date": 0
+      },
+      "lost": null
+    },
+    "status": "equivalent",
+    "errors": {}
+  },
+  "local": {
+    "fields": 9,
+    "references": 5,
+    "unresolved": [
+      "제28조 각 호의 내용이 없어 해당 구역변경의 구체적 범위를 판정할 수 없다. 주민등록 기간 입력에 그 효과가 반영되었다고 가정한다.",
+      "제16조제2항의 본문은 제공되지 않았으며 모델 대상에서 제외한다.",
+      "선거인명부작성기준일의 산정 규정과 주민등록 기간의 구체적인 일수 계산 규정은 제공되지 않았다.",
+      "국민과 주민의 구체적 판단 기준 및 연령 계산 방법은 제공되지 않았다.",
+      "후단은 60일의 기간만 명시하므로 특별 귀국자의 별도 등록 기간에 대한 구역변경 효과는 확정할 수 없다.",
+      "정수 입력의 유한 범위는 모델링을 위한 가정이며 법정 제한이 아니다."
+    ],
+    "amendment": {
+      "equivalent": false,
+      "gained": {
+        "age_years": 18,
+        "is_citizen": 1,
+        "is_resident": 1,
+        "registration_days": 0,
+        "official_overseas_dispatch": 1,
+        "returned_by_election": 1,
+        "return_day": 0,
+        "registered_from_roll_reference": 1,
+        "election_day_offset": 0
+      },
+      "lost": null
+    },
+    "status": "mismatch",
+    "errors": {
+      "before": {
+        "candidate_only": null,
+        "reference_only": {
+          "age_years": 25,
+          "is_citizen": 1,
+          "is_resident": 0,
+          "registration_days": 0,
+          "official_overseas_dispatch": 1,
+          "returned_by_election": 1,
+          "return_day": 0,
+          "registered_from_roll_reference": 1,
+          "election_day_offset": 0
+        }
+      },
+      "after": {
+        "candidate_only": null,
+        "reference_only": {
+          "age_years": 25,
+          "is_citizen": 1,
+          "is_resident": 0,
+          "registration_days": 60,
+          "official_overseas_dispatch": 0,
+          "returned_by_election": 0,
+          "return_day": 0,
+          "registered_from_roll_reference": 0,
+          "election_day_offset": -1
+        }
+      }
+    },
+    "resident_only": "equivalent"
+  },
+  "marriage": {
+    "fields": 2,
+    "references": 2,
+    "unresolved": [
+      "개정 전 제158조의 내용은 제공되지 않았다. 개정 전 제807조의 만 나이는 입력값으로 직접 제공된다고 가정한다.",
+      "출생일과 판단일로부터 만 나이를 산출하는 구체적인 날짜 계산 절차는 모델에 포함하지 않는다.",
+      "제807조의 혼인적령 충족 여부만 판단한다. 다른 혼인 요건은 제공되지 않았다.",
+      "입력값의 상한과 상대 일수의 하한은 법정 제한이 아닌 분석을 위한 가정이다."
+    ],
+    "amendment": {
+      "equivalent": true,
+      "gained": null,
+      "lost": null
+    },
+    "status": "equivalent",
+    "errors": {}
+  },
+  "missing": {
+    "fields": 1,
+    "references": 1,
+    "unresolved": [
+      "개정 전 민법 제4조의 조문이 제공되지 않아 종전 성년 도달 연령을 확인할 수 없다.",
+      "개정법의 시행일 및 경과규정이 제공되지 않아 적용 시점을 확인할 수 없다."
+    ],
+    "amendment": null,
+    "status": "abstained"
+  }
+}

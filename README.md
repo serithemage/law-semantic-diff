@@ -130,3 +130,7 @@ Apple Intelligence를 지원하는 Mac에서는 `uv run --locked dual_live.py ex
 ## 복합 명세 생성
 
 [GPT-6.3-Astra 복합 규정 실험](compound/README.md)은 연령·소득, 예외, 다른 규정 참조와 경과조치를 다룬다. 저장된 5개 응답을 검증하려면 `uv run --locked compound_check.py`를 실행한다.
+
+## 변수 사전 없는 명세 생성
+
+[조문 발췌에서 변수·범위·참조를 추출한 실험](discovery/README.md)을 재현하려면 `uv run --locked discovery_benchmark.py`를 실행한다. 저장된 GPT-6.3-Astra 응답을 사용한다.

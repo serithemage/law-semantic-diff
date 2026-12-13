@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parent / "compound"
 PROMPT = ROOT / "prompt.txt"
 
 
-def generate(source, output):
+def generate(source, output, prompt_file=PROMPT):
     text = source.read_text(encoding="utf-8")
-    prompt = PROMPT.read_text(encoding="utf-8") + text
+    prompt = prompt_file.read_text(encoding="utf-8") + text
     with tempfile.TemporaryDirectory() as folder:
         target = Path(folder) / "response"
         result = subprocess.run(
