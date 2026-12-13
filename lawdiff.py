@@ -1,0 +1,105 @@
+"""Compare two eligibility predicates on a common integer domain."""
+
+import argparse
+import json
+import operator
+from pathlib import Path
+
+import z3
+
+OPS = {
+    "<": operator.lt,
+    "<=": operator.le,
+    "==": operator.eq,
+    ">=": operator.ge,
+    ">": operator.gt,
+    "!=": operator.ne,
+}
+
+
+def unique_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key: {key}")
+        result[key] = value
+    return result
+
+
+def predicate(rule, variables):
+    match rule:
+        case [str(name), str(op), value] if (
+            name in variables and op in OPS and type(value) is int
+        ):
+            return OPS[op](variables[name], value)
+        case {"not": child} if len(rule) == 1:
+            return z3.Not(predicate(child, variables))
+        case dict() if len(rule) == 1:
+            key, children = next(iter(rule.items()))
+            if key in ("all", "any") and isinstance(children, list) and children:
+                combine = z3.And if key == "all" else z3.Or
+                return combine(*[predicate(c, variables) for c in children])
+    raise ValueError(f"invalid rule: {rule!r}")
+
+
+def compare(spec):
+    if not isinstance(spec, dict) or set(spec) != {"domain", "before", "after"}:
+        raise ValueError("expected domain, before, after")
+    domain = spec["domain"]
+    if not isinstance(domain, dict) or not domain:
+        raise ValueError("expected nonempty domain")
+    variables = {}
+    bounds = []
+    for name, limits in domain.items():
+        if not isinstance(name, str) or not name.isidentifier():
+            raise ValueError(f"invalid field: {name}")
+        match limits:
+            case [lo, hi] if type(lo) is int and type(hi) is int and lo <= hi:
+                x = variables[name] = z3.Int(name)
+                bounds.extend([x >= lo, x <= hi])
+            case _:
+                raise ValueError(f"invalid bounds: {name}")
+    old = predicate(spec["before"], variables)
+    new = predicate(spec["after"], variables)
+
+    def witness(condition):
+        solver = z3.Solver()
+        solver.set(timeout=10000)
+        solver.add(*bounds, condition)
+        status = solver.check()
+        if status == z3.unsat:
+            return None
+        if status != z3.sat:
+            raise RuntimeError(solver.reason_unknown())
+        model = solver.model()
+        return {k: model.eval(v).as_long() for k, v in variables.items()}
+
+    gained = witness(z3.And(new, z3.Not(old)))
+    lost = witness(z3.And(old, z3.Not(new)))
+    return {
+        "equivalent": gained is None and lost is None,
+        "gained": gained,
+        "lost": lost,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("spec", type=Path)
+    parser.add_argument("--fail-on", choices=["lost", "gained", "change"])
+    args = parser.parse_args()
+    try:
+        spec = json.loads(
+            args.spec.read_text(encoding="utf-8"), object_pairs_hook=unique_keys
+        )
+        result = compare(spec)
+    except (ValueError, OSError, RuntimeError, z3.Z3Exception) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    if args.fail_on == "change":
+        return int(not result["equivalent"])
+    return int(result.get(args.fail_on) is not None)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
