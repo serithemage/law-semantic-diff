@@ -67,3 +67,42 @@ uv run --locked ruff format --check .
 ```sh
 uv run --locked election_check.py
 ```
+
+## 참조와 예외
+
+명세에 선택 항목 `rules`를 추가하면 `{"ref":"조항명"}`으로 다른 규칙을 참조한다.
+누락되거나 순환하는 참조는 미사용 규칙에서도 오류다.
+`{"base": A, "unless": B, "then": C}`는 B가 참이면 C만, 거짓이면 A만 적용한다.
+
+- [지방선거 사례](examples/election/local_2022.json)는 [공직선거법 제16조 제3항](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1030718725)의 연령·국적·주민등록 요건을 모델링한다.
+  종전 규정 유지 시나리오와 실제 개정 시나리오를 비교한다. days_from_effect는 2022년 1월 18일 기준 경과 일수다. 0부터 새 기준을 적용한다.
+  special_return은 공무로 국외에 파견됐다가 선거일 전 60일보다 늦게 귀국한 경우다.
+  이때는 일반적인 60일 기준 대신 명부작성기준일부터 선거일까지 연속 등록 여부(registered_since_roll)를 쓴다.
+  플래그는 1이 참이다. 날짜와 플래그 간 사실관계는 입력자가 확인한다. 결격 사유와 구역 변경 등은 제외했다.
+- [가상 법령 두 개](examples/transition.json)는 지원법이 소득법을 참조하는 경우다.
+  시행일을 0일로 잡으면 연소득 4,500만 원 이상 5천만 원 미만인 신규 신청자는 0일부터, 기존 대상자는 90일부터 제외된다.
+  참조 대상은 한 명세 안에 직접 선언한다. 법령 데이터베이스를 자동 조회하지 않는다.
+
+## 한국어 예문에서 명세 추출
+
+[예문](examples/model/vote.txt)은 조문을 요약한 두 문장이다. 개정 전후의 포괄적 하한(이상)만 다룬다.
+macOS 26에서 Apple Intelligence 모델과 Swift를 사용할 수 있으면 다음을 실행한다.
+
+```sh
+uv run --locked formalize.py examples/model/vote.txt examples/election/vote_2020.json
+```
+
+모델은 예문에서 두 숫자를 추출한다. Python이 정수 범위와 키를 검사하고
+각 하한을 비교식으로 만든다. Z3가 전후 각각을 사람이 작성한 기준과 대조한다.
+다르면 반례와 함께 중단한다. 기준 자체의 오류나 문장의 법적 해석은 사람이 검토한다.
+`--record 새파일.json`으로 검증한 응답과 입력 SHA-256을 저장한다.
+`--replay 파일.json`은 입력 해시를 확인한 후 저장된 응답을 검증한다.
+해시는 입력 변경 감지용이며 응답의 출처를 인증하지 않는다.
+
+## 자동 검증
+
+`bash verify.sh`는 GitHub Actions의 push 및 pull_request 검사와 같은 명령이다.
+테스트에는 484개 연령 조합, 부칙 경계, 참조 오류, 잘못된 모델 출력이 포함된다.
+Linux에서는 저장한 응답을 재생한다. Swift 코드와 실제 모델 추론은 Mac에서 별도로 확인한다.
+선거 사례에서 자격 상실이 발생하거나 가상 경과조치에서 신규 자격이 발생하면 실패한다.
+새 선거 명세는 examples/election 아래 JSON으로 추가한다. 그 밖의 정책은 verify.sh에 명시한다.
