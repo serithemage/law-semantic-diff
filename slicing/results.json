@@ -1,0 +1,441 @@
+{
+  "party": {
+    "vote": {
+      "influential": {
+        "vote": {
+          "path": [
+            "vote"
+          ],
+          "positive": {
+            "age": 0,
+            "citizen": 0
+          },
+          "negative": null
+        }
+      },
+      "masked": [],
+      "unreachable": [
+        "party_new",
+        "party_old"
+      ],
+      "amendment": {
+        "equivalent": false,
+        "gained": {
+          "age": 18,
+          "citizen": 1
+        },
+        "lost": null
+      }
+    },
+    "party_old": {
+      "influential": {
+        "party_old": {
+          "path": [
+            "party_old"
+          ],
+          "positive": {
+            "age": 0,
+            "citizen": 0
+          },
+          "negative": null
+        },
+        "vote": {
+          "path": [
+            "party_old",
+            "vote"
+          ],
+          "positive": {
+            "age": 0,
+            "citizen": 0
+          },
+          "negative": null
+        }
+      },
+      "masked": [],
+      "unreachable": [
+        "party_new"
+      ],
+      "amendment": {
+        "equivalent": false,
+        "gained": {
+          "age": 18,
+          "citizen": 1
+        },
+        "lost": null
+      }
+    },
+    "party_new": {
+      "influential": {
+        "party_new": {
+          "path": [
+            "party_new"
+          ],
+          "positive": {
+            "age": 0,
+            "citizen": 0
+          },
+          "negative": null
+        }
+      },
+      "masked": [],
+      "unreachable": [
+        "party_old",
+        "vote"
+      ],
+      "amendment": {
+        "equivalent": true,
+        "gained": null,
+        "lost": null
+      }
+    }
+  },
+  "local": {
+    "all_dates": {
+      "influential": {
+        "common_requirements": {
+          "path": [
+            "common_requirements"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 0,
+            "is_resident": 0,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "old_age_requirement": {
+          "path": [
+            "old_age_requirement"
+          ],
+          "positive": {
+            "age": 0,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 1,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": -1
+          },
+          "negative": null
+        },
+        "amendment_effective": {
+          "path": [
+            "amendment_effective"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 1,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "new_age_requirement": {
+          "path": [
+            "new_age_requirement"
+          ],
+          "positive": {
+            "age": 0,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 1,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "registration_requirement": {
+          "path": [
+            "common_requirements",
+            "registration_requirement"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "late_official_return": {
+          "path": [
+            "common_requirements",
+            "registration_requirement",
+            "late_official_return"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": 0
+          },
+          "negative": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 60,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": 0
+          }
+        }
+      },
+      "masked": [],
+      "unreachable": [],
+      "amendment": {
+        "equivalent": false,
+        "gained": {
+          "age": 18,
+          "is_citizen": 1,
+          "is_resident": 1,
+          "registration_days": 0,
+          "official_dispatch_return": 1,
+          "days_before_election_at_return": 0,
+          "registered_since_roll_date": 1,
+          "election_day_offset": 0
+        },
+        "lost": null
+      }
+    },
+    "before_effect": {
+      "influential": {
+        "common_requirements": {
+          "path": [
+            "common_requirements"
+          ],
+          "positive": {
+            "age": 25,
+            "is_citizen": 0,
+            "is_resident": 0,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": -1
+          },
+          "negative": null
+        },
+        "old_age_requirement": {
+          "path": [
+            "old_age_requirement"
+          ],
+          "positive": {
+            "age": 0,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 60,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": -1
+          },
+          "negative": null
+        },
+        "amendment_effective": {
+          "path": [
+            "amendment_effective"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 1,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": -1
+          },
+          "negative": null
+        },
+        "registration_requirement": {
+          "path": [
+            "common_requirements",
+            "registration_requirement"
+          ],
+          "positive": {
+            "age": 25,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": -1
+          },
+          "negative": null
+        },
+        "late_official_return": {
+          "path": [
+            "common_requirements",
+            "registration_requirement",
+            "late_official_return"
+          ],
+          "positive": {
+            "age": 25,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": -1
+          },
+          "negative": {
+            "age": 25,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 60,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": -1
+          }
+        }
+      },
+      "masked": [
+        "new_age_requirement"
+      ],
+      "unreachable": [],
+      "amendment": {
+        "equivalent": true,
+        "gained": null,
+        "lost": null
+      }
+    },
+    "from_effect": {
+      "influential": {
+        "common_requirements": {
+          "path": [
+            "common_requirements"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 0,
+            "is_resident": 0,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "amendment_effective": {
+          "path": [
+            "amendment_effective"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 1,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "new_age_requirement": {
+          "path": [
+            "new_age_requirement"
+          ],
+          "positive": {
+            "age": 0,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 1,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "registration_requirement": {
+          "path": [
+            "common_requirements",
+            "registration_requirement"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": 0
+          },
+          "negative": null
+        },
+        "late_official_return": {
+          "path": [
+            "common_requirements",
+            "registration_requirement",
+            "late_official_return"
+          ],
+          "positive": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 0,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 1,
+            "election_day_offset": 0
+          },
+          "negative": {
+            "age": 18,
+            "is_citizen": 1,
+            "is_resident": 1,
+            "registration_days": 60,
+            "official_dispatch_return": 0,
+            "days_before_election_at_return": 0,
+            "registered_since_roll_date": 0,
+            "election_day_offset": 0
+          }
+        }
+      },
+      "masked": [
+        "old_age_requirement"
+      ],
+      "unreachable": [],
+      "amendment": {
+        "equivalent": false,
+        "gained": {
+          "age": 18,
+          "is_citizen": 1,
+          "is_resident": 1,
+          "registration_days": 0,
+          "official_dispatch_return": 1,
+          "days_before_election_at_return": 0,
+          "registered_since_roll_date": 1,
+          "election_day_offset": 0
+        },
+        "lost": null
+      }
+    }
+  }
+}

@@ -139,3 +139,7 @@ Apple Intelligence를 지원하는 Mac에서는 `uv run --locked dual_live.py ex
 
 [공직선거법과 지방자치법의 참조 그래프](references/README.md)에서 수집 경로와 누락 범위를 확인한다.
 `uv run --locked reference_check.py`는 저장된 두 GPT-6.3-Astra 명세를 대조한다.
+
+## 의미 기반 의존성 분석
+
+[조항별 영향과 법률 간 파급 사례](slicing/README.md)를 보려면 `uv run --locked semantic_slice.py`를 실행한다. 명세의 참조 경로, 규칙이 바뀌면 판정이 달라질 가능성, 특정 개정이 일으킨 실제 판정 차이를 구분한다.

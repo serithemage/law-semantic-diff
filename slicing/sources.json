@@ -1,0 +1,34 @@
+{
+  "vote_old": {
+    "url": "https://raw.githubusercontent.com/legalize-kr/legalize-kr/d8ba43135e3945504cd8c45728a49f1fc34e94ff/kr/공직선거법/법률.md",
+    "sha256": "700d72f381be657f8ed782e4946a572d799b3b67fc5fb299c720dc04b96dc701",
+    "law": "공직선거법",
+    "article": 15,
+    "paragraph": 1,
+    "first_sentence": "19세 이상의 국민은 대통령 및 국회의원의 선거권이 있다."
+  },
+  "vote_new": {
+    "url": "https://raw.githubusercontent.com/legalize-kr/legalize-kr/a837d0b723b31d713e0c22866a2c16f28518ee7e/kr/공직선거법/법률.md",
+    "sha256": "4c52a3a3fe65d5eb90bfb6a5a9ee5d44f19137ea1a3f648148ad7c588601c195",
+    "law": "공직선거법",
+    "article": 15,
+    "paragraph": 1,
+    "first_sentence": "18세 이상의 국민은 대통령 및 국회의원의 선거권이 있다."
+  },
+  "party_old": {
+    "url": "https://raw.githubusercontent.com/legalize-kr/legalize-kr/f68a7a3d2ce4b5361c11cc3e531ee26b3c3aa3ae/kr/정당법/법률.md",
+    "sha256": "2830235ac8cd0bddaaebfd981e348d0e37bbf280df443dc32d06683786de3c2b",
+    "law": "정당법",
+    "article": 22,
+    "paragraph": 1,
+    "first_sentence": "국회의원 선거권이 있는 자는 공무원 그 밖에 그 신분을 이유로 정당가입이나 정치활동을 금지하는 다른 법령의 규정에 불구하고 누구든지 정당의 발기인 및 당원이 될 수 있다."
+  },
+  "party_new": {
+    "url": "https://raw.githubusercontent.com/legalize-kr/legalize-kr/f52bf22acae74db59e442d8ee77a9f719947da37/kr/정당법/법률.md",
+    "sha256": "16470009acb3f4ee779769c28025d894c5c94eea28406f684240811743b8c6c5",
+    "law": "정당법",
+    "article": 22,
+    "paragraph": 1,
+    "first_sentence": "16세 이상의 국민은 공무원 그 밖에 그 신분을 이유로 정당가입이나 정치활동을 금지하는 다른 법령의 규정에 불구하고 누구든지 정당의 발기인 및 당원이 될 수 있다."
+  }
+}
