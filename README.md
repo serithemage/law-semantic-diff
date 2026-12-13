@@ -110,3 +110,9 @@ Linux에서는 저장한 응답을 재생한다. Swift 코드와 실제 모델 �
 ## 연령 하한 벤치마크
 
 [법률 4개의 개정 사례와 실측 결과](benchmark/README.md)를 확인하려면 `uv run --locked benchmark_age.py`를 실행한다.
+
+## 명세 언어 선택
+
+[후보 비교와 결정 근거](catala/README.md)에서 Catala, LegalRuleML, Defeasible Deontic Logic의 용도를 비교한다.
+기준 명세는 JSON DSL로 관리하고 Z3로 검증한다.
+Catala로 별도 작성한 두 사례를 대조하려면 Docker 환경에서 `uv run --locked check_catala.py`를 실행한다.
