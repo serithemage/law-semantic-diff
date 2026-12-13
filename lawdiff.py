@@ -50,7 +50,7 @@ def predicate(rule, variables, resolve):
     raise ValueError(f"invalid rule: {rule!r}")
 
 
-def compare(spec):
+def compile_spec(spec):
     if not isinstance(spec, dict) or set(spec) - {"rules"} != {
         "domain",
         "before",
@@ -95,6 +95,10 @@ def compare(spec):
     old = predicate(spec["before"], variables, resolve)
     new = predicate(spec["after"], variables, resolve)
 
+    return variables, bounds, old, new
+
+
+def compare_predicates(variables, bounds, old, new):
     def witness(condition):
         solver = z3.Solver()
         solver.set(timeout=10000)
@@ -113,6 +117,22 @@ def compare(spec):
         "equivalent": gained is None and lost is None,
         "gained": gained,
         "lost": lost,
+    }
+
+
+def compare(spec):
+    return compare_predicates(*compile_spec(spec))
+
+
+def verify_versions(reference, candidate):
+    """Compile separately so the same rule name may have different meanings."""
+    variables, bounds, old, new = compile_spec(reference)
+    _, _, proposed_old, proposed_new = compile_spec(candidate)
+    if reference["domain"] != candidate["domain"]:
+        raise ValueError("domain mismatch")
+    return {
+        "before": compare_predicates(variables, bounds, old, proposed_old),
+        "after": compare_predicates(variables, bounds, new, proposed_new),
     }
 
 
