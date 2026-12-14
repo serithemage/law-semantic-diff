@@ -1,6 +1,6 @@
 # Law Semantic Diff
 
-[실험 결과 보기](https://serithemage.github.io/law-semantic-diff/) · [법령 연결 지도](https://serithemage.github.io/law-semantic-diff/map.html) · [후보 33건의 판정 근거](impact/report.md) · [데이터 다운로드](https://github.com/serithemage/law-semantic-diff/releases/tag/data-2026-12-13)
+[소프트웨어 릴리스](https://github.com/serithemage/law-semantic-diff/releases/latest) · [변경 이력](CHANGELOG.md) · [실험 결과 보기](https://serithemage.github.io/law-semantic-diff/) · [법령 연결 지도](https://serithemage.github.io/law-semantic-diff/map.html) · [후보 33건의 판정 근거](impact/report.md) · [데이터 다운로드](https://github.com/serithemage/law-semantic-diff/releases/tag/data-2026-12-13)
 
 법령을 개정하면 어떤 조건에서 누구의 판정이 바뀔까? 이 연구용 프로토타입은 대한민국 법령의 참조 경로를 찾아 **같은 입력에서 개정 전후의 결과가 달라지는 사례**를 제시한다.
 
