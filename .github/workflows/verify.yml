@@ -2,6 +2,7 @@ name: Verify amendments
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
+  issues: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -30,6 +31,19 @@ jobs:
         run: |
           uv run --locked python -m national.impact impact/proposal.json --depth 2 --records impact/records > replay.json
           jq -e '.candidates == 33 and .counts == {"changed":6,"review":2,"unrelated":25} and .results["001723:9"].delta.gained == {"age":17,"citizen":1} and .results["001725:38"].status == "review"' replay.json
+      - name: Verify review evidence and run the regression suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEGAL_REVIEWERS: ${{ vars.LEGAL_REVIEWERS }}
+        run: |
+          uv run --locked python -m harness check --impact replay.json --online > harness-report.json
+          jq -r '"### Regression checks", "Project examples: \(.baseline_cases) · Approved reports: \(.approved_cases) · Boundary inputs: \(.boundary_inputs) · Mutations caught: \(.mutations_detected)"' harness-report.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always() && hashFiles('harness-report.json') != ''
+        with:
+          name: regression-results
+          path: harness-report.json
+          retention-days: 30
       - name: Build static research report
         run: uv run --locked python -m publication.build _site
       - uses: actions/upload-pages-artifact@v5

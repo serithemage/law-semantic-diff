@@ -44,3 +44,10 @@ body:
     attributes:
       label: 차이가 나타나는 최소 입력
       description: 가상의 나이·소득·날짜나 공개 가능한 JSON 명세가 있으면 적어 주세요.
+  - type: textarea
+    id: regression
+    attributes:
+      label: 회귀 테스트 입력 (선택)
+      description: "비개발자는 비워 두세요. 위의 설명만으로도 제보할 수 있습니다. 지원하는 입력 예시는 [검증 가이드](https://github.com/serithemage/law-semantic-diff/tree/main/harness)를 참고하세요."
+      placeholder: '{"case":"transition","input":{"day":90,"existing":1,"income":45000000},"before":true,"after":false}'
+      render: json
