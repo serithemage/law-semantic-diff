@@ -6,19 +6,89 @@
 
 > **검증 범위** · Z3는 주어진 조건식과 입력 범위 안에서 판정의 차이를 찾는다. 실제 사건에 적용하기 전에 [프로젝트의 근본적인 한계](#프로젝트의-근본적인-한계)를 확인한다.
 
-## ChatGPT와 Claude에서 사용하기
+<a id="chatgpt와-claude에서-사용하기"></a>
 
-**실험 결과만 궁금하다면** [후보 33건 CSV](https://serithemage.github.io/law-semantic-diff/results.csv)를 받아 대화에 첨부하고 “판정이 바뀐 6건 중 중간 조문의 해석이 필요한 사례를 따로 보여 줘”라고 질문한다.
+## 비개발자를 위한 시작 안내 · Claude, ChatGPT(Codex), Gemini
 
-**조문을 조회하거나 조건식을 직접 비교하려면** [MCP 설정 가이드](docs/clients.md)를 따른다. GitHub Pages는 정적 보고서이며 공용 MCP 서버 주소는 제공하지 않는다.
+**개발 경험이 없다면 아래 [재현하기](#재현하기) 명령 대신 이 섹션부터 읽어 주세요.** [앱별 안내와 복사 버튼](https://serithemage.github.io/law-semantic-diff/#clients)에서 원하는 앱을 고르거나 아래 요청문을 펼쳐 대화창에 붙여 넣으세요.
 
-| 클라이언트 | 설정 방법 |
-|---|---|
-| [Claude Desktop](docs/clients.md#desktop) | 로컬 DB를 복원하고 자동 생성한 설정을 `claude_desktop_config.json`에 병합한 뒤 앱을 다시 시작한다. |
-| [ChatGPT 웹](docs/clients.md#chatgpt) | 지원 계정의 Plugins에서 관리자가 준비한 HTTPS MCP 주소 또는 지원되는 터널을 연결한다. |
-| [Claude 웹](docs/clients.md#claude) | Customize → Connectors에서 관리자가 제공한 HTTPS MCP 주소를 추가한다. |
+MCP는 AI가 법령 조회·검증 도구를 불러 쓰게 하는 연결 방식입니다. 작업 모드에 설치를 요청할 수 있지만, 앱의 권한과 실행 위치에 따라 직접 승인하거나 설정을 마쳐야 합니다. GitHub와 Pages 주소는 MCP 서버 주소로 쓸 수 없습니다.
 
-읽기 전용 도구는 저장된 조문 조회, 참조 경로 탐색, 실험 결과 조회, Z3 조건식 비교를 지원한다. [도구별 확인 질문](docs/clients.md#test)으로 연결을 점검한다.
+| 앱 | 컴퓨터에서 | 휴대폰에서 |
+|---|---|---|
+| Claude | [Cowork](docs/clients.md#desktop)에서 요청하고 로컬 실행이 필요하면 Code로 전환 | [Cowork](docs/clients.md#claude-mobile)에서 연결된 컴퓨터의 도구 확인 |
+| ChatGPT | [Work 또는 Codex](docs/clients.md#chatgpt)에서 로컬 작업 폴더 선택 | [Work](docs/clients.md#chatgpt-mobile)에서 파일 분석 또는 Remote로 기존 Codex 작업 열기 |
+| Gemini | [Mac의 Task](docs/clients.md#gemini)에서 결과 파일 분석 | [모바일 앱](docs/clients.md#gemini-mobile)에서 파일 첨부 또는 지원 계정의 연결된 앱 선택 |
+
+**휴대폰만 있거나 설치 없이 시작하려면** [results.csv 내려받기](https://serithemage.github.io/law-semantic-diff/results.csv) → 새 대화의 ＋ 또는 클립 → 파일 첨부 → 첫 번째 요청문을 사용하세요. 파일만으로는 새 조문을 조회하거나 검증기를 실행할 수 없습니다. 한국에서 Gemini를 사용할 때도 이 방법을 권합니다.
+
+<details>
+<summary>모든 앱 · 첨부한 파일에 질문하기</summary>
+
+```text
+첨부한 results.csv만 근거로 33개 후보를 판정별로 집계해 줘.
+판정이 바뀐 6건 중 중간 조문 해석이 필요한 두 건을 찾아 이유를 쉽게 설명해 줘.
+‘근거 부족’을 ‘영향 없음’으로 해석하지 말고, 실제 개정과 가상 실험을 구분해 줘.
+```
+
+</details>
+
+<details>
+<summary>Claude Desktop · Cowork에 설치 요청하기</summary>
+
+```text
+내 컴퓨터의 Claude Desktop에 Law Semantic Diff를 읽기 전용으로 연결해 줘.
+먼저 이 작업이 내 컴퓨터에서 실행되고 명령 실행과 설정 변경이 가능한지 확인해 줘.
+가능하면 https://github.com/serithemage/law-semantic-diff 의 v0.1.0을 전용 폴더에 준비해 줘.
+https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#setup 의 직접 설정 절차에 따라 uv와 데이터베이스를 준비하고 national.mcp_check로 네 도구를 검사해 줘.
+national.mcp_server --claude-config로 내 경로에 맞는 설정을 만들고, 변경 내용을 보여 준 뒤 내 승인 후에만 적용해 줘.
+기존 Claude 설정은 먼저 백업하고 다른 서버는 보존해 줘. 기존 키나 설정 파일 전체를 대화에 출력하지 마.
+외부에 서버를 열지 마. 권한이 없으면 중단하고 내가 누를 다음 버튼을 알려 줘.
+검사 성공과 앱 연결 완료를 구분하고 재시작 후 확인 방법을 알려 줘.
+```
+
+</details>
+
+<details>
+<summary>ChatGPT 데스크톱 · Codex에 설치 요청하기</summary>
+
+```text
+이 컴퓨터의 ChatGPT 데스크톱 앱에서 Codex가 Law Semantic Diff 도구를 쓰도록 설정해 줘.
+먼저 로컬 폴더와 명령 실행 권한을 확인하고, 클라우드 작업이라면 로컬 Codex로 전환하는 방법만 알려 줘.
+https://github.com/serithemage/law-semantic-diff 의 v0.1.0을 전용 폴더에 준비해 줘.
+https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#setup 의 직접 설정 절차대로 uv와 데이터베이스를 준비하고 national.mcp_check로 네 도구를 검사해 줘.
+설정을 바꾸기 전에 변경 내용을 보여 주고 내 승인을 받아 줘. 기존 설정은 백업하고 다른 서버와 비밀값은 보존하되 출력하지 마.
+Codex의 로컬 MCP에 law-semantic-diff를 STDIO 방식으로 등록해 줘.
+명령은 uv의 절대 경로, 인수는 --directory 프로젝트절대경로 run --locked --extra mcp python -m national.mcp_server 순서야.
+외부 서버는 열지 마. 직접 등록할 수 없다면 Settings → MCP servers → Add server에 넣을 값과 재시작 방법을 알려 줘.
+```
+
+</details>
+
+<details>
+<summary>Gemini · Task에 분석과 연결 가능 여부 확인 요청하기</summary>
+
+```text
+Law Semantic Diff의 실험 결과를 Gemini에서 사용하고 싶어.
+먼저 첨부한 results.csv에서 공직선거법과 국민투표법이 연결된 사례를 찾아 쉽게 설명해 줘.
+내 계정에서 확인할 수 있는 범위에서 맞춤 앱 연결 가능 여부도 알려 줘. 확인할 수 없으면 그렇게 말해 줘.
+이미 승인된 Law Semantic Diff 도구가 있으면 experiment_results를 실행해 파일 집계와 대조해 줘.
+도구가 없다면 파일 분석 결과만 표시해 줘. GitHub 주소를 MCP 서버로 등록하거나 외부 서버를 열지 마.
+```
+
+</details>
+
+<details>
+<summary>설치 후 · 실제 도구 호출 확인하기</summary>
+
+```text
+Law Semantic Diff의 experiment_results 도구를 실제로 호출해 줘.
+후보 수와 판정 변화 건수를 알려 주고, 호출할 수 없으면 연결되지 않았다고 말해 줘.
+```
+
+</details>
+
+연결이 성공하면 `experiment_results` 도구의 실행 표시와 함께 후보 33건, 판정 변화 6건이 나옵니다. 비밀번호나 비공개 사건 자료를 대화에 넣지 마세요. [설치와 문제 해결](docs/clients.md) · [관리자용 원격 연결](docs/remote.md)
 
 ## 누구에게 유용할까?
 
@@ -70,7 +140,7 @@
 | [examples/](examples/) | 최소 실행 예제와 공직선거법 기준 명세 |
 | [experiments/](experiments/README.md) | 실험별 코드, 입력, 프롬프트, 모델 응답과 결과 |
 | [impact/](impact/) | 대표 가상 개정안과 후보 33건의 분석 기록 |
-| [docs/](docs/clients.md) | ChatGPT·Claude 클라이언트 설치와 연결 안내 |
+| [docs/](docs/clients.md) | Claude·ChatGPT·Gemini 앱별 사용 안내 |
 | [tests/](tests/) | 엔진, 실험, 그래프 및 배포 테스트 |
 | [publication/](publication/) | GitHub Pages 보고서, 공유 이미지와 빌드 도구 |
 | [.github/workflows/](.github/workflows/) | 데이터 복원, 실험 재현, 검증 및 Pages 배포 |
@@ -105,6 +175,8 @@ uv run --locked python -m national.impact impact/proposal.json --depth 2 --recor
 - [웹 보고서 원고](publication/README.md)와 [기계 판독 결과](impact/results.json)를 제공한다.
 
 ## 기여와 이용 조건
+
+**Law Semantic Diff는 아직 개발 중입니다. 기능 제안, 버그 리포트, 문서 개선과 코드 기여를 환영합니다.** 개발자가 아니어도 괜찮습니다. 잘못 연결된 조문이나 예상과 다른 판정을 발견했다면 법령명과 가상의 사례를 알려 주세요. 공개 이슈에는 개인정보나 비밀키를 올리지 마세요.
 
 [이슈 등록](https://github.com/serithemage/law-semantic-diff/issues/new/choose) · [기여 안내](CONTRIBUTING.md) · [보안 신고](SECURITY.md) · [출처와 이용 조건](NOTICE.md)
 

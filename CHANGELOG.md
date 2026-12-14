@@ -4,6 +4,8 @@
 
 ## 미출시
 
+- 비개발자용 Claude·ChatGPT(Codex)·Gemini 데스크톱 및 모바일 안내를 추가했습니다. [웹 보고서](https://serithemage.github.io/law-semantic-diff/#clients)에서 작업 요청문을 복사할 수 있습니다.
+
 - 법령 검토, 실행 오류, 기능·연구 제안, 사용 질문을 위한 [GitHub 이슈 양식](https://github.com/serithemage/law-semantic-diff/issues/new/choose)과 비공개 보안 신고 링크를 추가했습니다.
 
 ## [v0.1.0](https://github.com/serithemage/law-semantic-diff/releases/tag/v0.1.0) · 2026-12-14

@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import re
 import shutil
 from collections import Counter
 from html import escape
@@ -108,6 +109,27 @@ def voting_examples():
     return examples
 
 
+def insert_prompts(template):
+    guide = (ROOT / "docs/clients.md").read_text(encoding="utf-8")
+    prompts = re.findall(
+        r"<!-- prompt:(\w+) -->\n```text\n(.*?)\n```", guide, re.DOTALL
+    )
+    if len(prompts) != 5 or {k for k, _ in prompts} != {
+        "claude",
+        "chatgpt",
+        "gemini",
+        "file",
+        "test",
+    }:
+        raise ValueError("Missing or duplicate client prompt")
+    for key, body in prompts:
+        marker = f"<!--PROMPT:{key}-->"
+        if template.count(marker) != 1:
+            raise ValueError(f"Expected one {marker}")
+        template = template.replace(marker, escape(body))
+    return template
+
+
 def build(out, explorer):
     report = json.loads((ROOT / "impact/results.json").read_text())
     items = list(entries(report))
@@ -119,7 +141,7 @@ def build(out, explorer):
         raise ValueError("Update the narrative before publishing changed results")
     order = list(LABELS.values())
     items.sort(key=lambda r: order.index(r["status"]))
-    template = (HERE / "index.html").read_text()
+    template = insert_prompts((HERE / "index.html").read_text())
     if template.count("<!--ROWS-->") != 1:
         raise ValueError("missing results section")
     if template.count("/*VOTES*/null") != 1:

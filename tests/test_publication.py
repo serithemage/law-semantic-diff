@@ -1,14 +1,38 @@
 import csv
 import json
+import re
 import struct
 import tempfile
 import unittest
+from html import escape
 from pathlib import Path
 
 from publication.build import build, render, voting_examples
 
 
 class PublicationTests(unittest.TestCase):
+    def test_client_prompts(self):
+        root = Path(__file__).resolve().parents[1]
+        guide = (root / "docs/clients.md").read_text()
+        readme = (root / "README.md").read_text()
+        prompts = re.findall(
+            r"<!-- prompt:(\w+) -->\n```text\n(.*?)\n```", guide, re.DOTALL
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp) / "site"
+            build(site, root / "national/explorer.html")
+            page = (site / "index.html").read_text()
+        self.assertEqual(len(prompts), 5)
+        for key, prompt in prompts:
+            self.assertIn(prompt, readme)
+            self.assertIn(f'data-copy="text-{key}"', page)
+            self.assertIn(f'id="text-{key}">{escape(prompt)}</p>', page)
+        for page_text in (readme, page):
+            self.assertIn(
+                "기능 제안, 버그 리포트, 문서 개선과 코드 기여를 환영합니다", page_text
+            )
+            self.assertIn("issues/new/choose", page_text)
+
     def test_voting_examples(self):
         self.assertEqual(
             voting_examples(),

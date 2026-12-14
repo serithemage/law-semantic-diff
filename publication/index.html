@@ -59,6 +59,16 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 .uses dt{font-size:18px;font-weight:700;color:var(--sea);letter-spacing:-.03em}
 .uses dd{margin:5px 0 0;line-height:1.65}
 @media(max-width:770px){.uses{grid-template-columns:1fr;margin:18px 0}nav .links{gap:5px 16px}.uses dt{font-size:17px}}
+.methods .client-guide{display:block}
+.client-options{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
+.client-options button,.prompt button{border:1px solid #9aaeb4;border-radius:7px;background:white;color:var(--ink);font-size:15px;padding:7px 14px}
+.client-options button[aria-pressed="true"],.prompt button{background:var(--sea);border-color:var(--sea);color:white}
+.client-panel{display:grid;grid-template-columns:1fr 1.1fr;gap:5%;align-items:start;margin-bottom:24px}
+.client-panel[hidden]{display:none}
+.prompt{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.prompt p{white-space:pre-wrap;margin:14px 0 0;overflow-wrap:anywhere;font-size:15px}
+.prompt [role=status]{color:var(--sea);font-size:14px}
+@media(max-width:770px){.client-panel{grid-template-columns:1fr;gap:20px}.client-options button,.prompt button{font-size:14px;padding:6px 10px}.prompt{padding:15px}}
 </style>
 </head>
 <body>
@@ -69,7 +79,7 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 <div class="meta">Law Semantic Diff　·　프로젝트 취지</div>
 <h1 id="purpose-title">법이 바뀌면 누구의<br> 자격이 달라질까?</h1>
 <p class="intro">한 조문의 숫자를 고치면 그 조문을 인용한 다른 법률의 적용 대상도 달라질 수 있습니다. Law Semantic Diff는 입법 검토자가 <strong>예상하지 못한 영향을 개정 전에 발견</strong>할 수 있도록, 판정이 달라지는 구체적인 사례와 근거 조문을 찾습니다.</p>
-<div class="links"><a href="#principle">검증 원리 체험하기 ↓</a><a href="#results">조문별 결과 보기 ↓</a><a href="#clients">ChatGPT·Claude에서 사용하기 ↓</a></div>
+<div class="links"><a href="#principle">검증 원리 체험하기 ↓</a><a href="#results">조문별 결과 보기 ↓</a><a href="#clients">비개발자용 앱 설정 안내 ↓</a></div>
 </div>
 <figure><p>가상 개정 실험　·　2026. 12. 13.</p>
 <strong>선거권 연령을 18세에서 17세로 낮추면?</strong>
@@ -144,28 +154,47 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 <p class="sub">현재는 연구와 입법 검토용 프로토타입입니다. 조세·복지·노동·금융·개인정보보호 분야의 실제 적용에는 추가 검증이 필요합니다. 영향 인구 추산과 기업 내부 규정 자동 대조는 지원하지 않습니다.</p>
 <div class="links"><a href="map.html">법령 연결 지도 ↗</a><a href="https://github.com/serithemage/law-semantic-diff/tree/main/experiments/compound">경과조치 실험 ↗</a><a href="https://github.com/serithemage/law-semantic-diff/tree/main/experiments/cross_model">모델 오류 검증 ↗</a></div>
 </section>
-<section class="methods" id="clients" aria-labelledby="clients-title">
-<div class="wrap">
-<div>
-<h2 id="clients-title">ChatGPT와 Claude에서 사용하기</h2>
-<h3>설치 없이 보고서에 질문하기</h3>
-<p><a href="results.csv" download>후보 33건 CSV</a> 또는 <a href="results.json" download>JSON</a>을 내려받아 새 대화에 첨부하세요. 아래 질문을 복사해 시작할 수 있습니다.</p>
-<p class="witness">판정이 달라진 6건 중 중간 조문 해석이 필요한 2건을 찾아 줘. 검토가 필요한 이유와 관련 조문을 함께 설명해 줘.</p>
-<p class="sub">첨부 파일에는 이 실험의 결과만 들어 있습니다. 새 조문을 조회하거나 Z3로 조건식을 비교하려면 MCP 도구를 연결하세요.</p>
+<section id="clients" class="methods" aria-labelledby="clients-title">
+<div class="wrap client-guide">
+<h2 id="clients-title">비개발자를 위한 앱 설정 안내</h2>
+<p class="intro">개발 경험이 없다면 여기서 시작하세요. 아래에서 앱을 고르고 요청문을 복사해 대화창에 붙여 넣으세요.</p>
+<p>MCP는 AI가 법령 조회기와 검증기를 불러 쓰는 연결 방식입니다. 앱이 내 컴퓨터에서 작업할 수 있어야 설치를 진행할 수 있습니다. 설정 변경은 내용을 확인한 뒤 승인하세요.</p>
+<div class="client-options" role="group" aria-label="앱과 사용 방법 선택"><button aria-pressed="true" aria-controls="panel-file">설치 없이 시작</button><button aria-pressed="false" aria-controls="panel-claude">Claude</button><button aria-pressed="false" aria-controls="panel-chatgpt">ChatGPT (Codex)</button><button aria-pressed="false" aria-controls="panel-gemini">Gemini</button><button aria-pressed="false" aria-controls="panel-test">연결 확인</button></div>
+<div class="client-panel" id="panel-file">
+<div><h3>휴대폰만 있어도 됩니다</h3><p><a href="results.csv" download>실험 결과 파일 받기</a>를 누르고 새 대화의 ＋ 또는 클립에서 <b>results.csv</b>를 첨부하세요. 아래 요청문은 세 앱에서 모두 쓸 수 있습니다.</p><p>파일로는 공개 실험의 결과를 읽을 수 있습니다. 새 조문을 조회하거나 검증기를 실행하려면 도구 연결이 필요합니다.</p>
+<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#file">설치 없이 시작 상세 안내 ↗</a></div>
+<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-file">복사하기</button></div>
+<p id="text-file"><!--PROMPT:file--></p><span role="status"></span></div>
 </div>
-<div>
-<h3>읽기 전용 도구 연결하기</h3>
-<p>이 페이지는 정적 보고서입니다. 공용 MCP 서버를 운영하지 않으므로 이 페이지의 주소를 서버 설정에 입력해도 연결되지 않습니다.</p>
-<ol>
-<li><a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#desktop">Claude Desktop</a>에서는 데이터베이스를 복원하고 로컬 설정을 생성해 앱에 등록합니다.</li>
-<li><a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#chatgpt">ChatGPT 웹</a>에서는 Plugins에서 HTTPS MCP 서버 또는 지원되는 터널을 연결합니다.</li>
-<li><a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#claude">Claude 웹</a>에서는 Customize → Connectors에서 원격 서버를 등록합니다.</li>
-</ol>
-<p class="sub">연결 메뉴는 계정과 조직 권한에 따라 다릅니다. 개인정보와 미공개 사건 자료는 입력하지 마세요.</p>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md">설정 명령과 도구별 확인 질문 보기 ↗</a>
+<div class="client-panel" id="panel-claude">
+<div><h3>Claude Desktop에서 Cowork를 선택하세요</h3><p>빈 작업 폴더를 연결하고 아래 요청문을 보내세요. 클라우드에서만 실행된다면 같은 앱의 <b>Code</b>에서 내 컴퓨터의 작업 폴더를 선택하세요. 변경 내용을 확인하고 승인한 뒤 앱을 완전히 종료하고 다시 여세요.</p><p><b>모바일</b> · 같은 계정의 Cowork에서 ＋ → Connectors를 확인하세요. 로컬 도구는 컴퓨터의 Claude Desktop이 열려 있어야 합니다. 보이지 않으면 파일로 시작하세요.</p>
+<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#desktop">Claude 상세 안내 ↗</a></div>
+<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-claude">복사하기</button></div>
+<p id="text-claude"><!--PROMPT:claude--></p><span role="status"></span></div>
 </div>
+<div class="client-panel" id="panel-chatgpt">
+<div><h3>ChatGPT 데스크톱에서 Codex를 선택하세요</h3><p>Work에 요청할 수도 있습니다. 내 컴퓨터에 설치하려면 <b>Codex에서 로컬 폴더</b>를 선택한 뒤 아래 요청문을 보내세요. 승인한 후 Settings → MCP servers에서 Restart를 누르고 /mcp로 확인하세요.</p><p><b>모바일</b> · Work는 클라우드에서 실행됩니다. Remote 탭에서 연결된 컴퓨터의 Codex 작업을 열거나 결과 파일을 첨부하세요. 휴대폰에서 로컬 MCP를 직접 설치하지 않습니다.</p>
+<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#chatgpt">ChatGPT (Codex) 상세 안내 ↗</a></div>
+<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-chatgpt">복사하기</button></div>
+<p id="text-chatgpt"><!--PROMPT:chatgpt--></p><span role="status"></span></div>
 </div>
-</section>
+<div class="client-panel" id="panel-gemini">
+<div><h3>Gemini에서는 결과 파일부터 열어 보세요</h3><p><a href="results.csv" download>results.csv</a>를 내려받아 Mac 앱의 <b>Task</b> 또는 파일 첨부가 가능한 대화에 넣으세요. Google은 맞춤 MCP 앱 등록을 현재 미국의 만 18세 이상 개인 계정 중 영어와 기록 사용 조건을 충족하는 경우에만 웹에서 지원합니다.</p><p><b>모바일</b> · 한국에서는 파일을 첨부하세요. 지원 계정으로 웹에서 미리 연결했다면 모바일 앱에서 @를 눌러 도구를 선택하세요.</p>
+<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#gemini">Gemini 상세 안내 ↗</a></div>
+<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-gemini">복사하기</button></div>
+<p id="text-gemini"><!--PROMPT:gemini--></p><span role="status"></span></div>
+</div>
+<div class="client-panel" id="panel-test">
+<div><h3>실제로 도구가 실행되는지 확인하세요</h3><p>설치한 앱을 다시 열고 새 대화에 아래 질문을 보내세요. <b>experiment_results</b> 도구의 실행 표시와 후보 33건, 판정 변화 6건이 함께 나오는지 확인하세요.</p><p>숫자만 맞고 실행 표시가 없다면 아직 연결을 확인할 수 없습니다. 사용 중인 계정, 도구 활성화 여부와 앱 권한을 확인하세요.</p>
+<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#test">연결 확인 상세 안내 ↗</a></div>
+<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-test">복사하기</button></div>
+<p id="text-test"><!--PROMPT:test--></p><span role="status"></span></div>
+</div>
+<p class="sub">공용 서버 주소는 제공하지 않습니다. GitHub나 이 페이지의 주소를 서버로 등록하지 마세요. 개인정보, 미공개 사건 자료, 인증 키를 대화에 넣지 마세요.</p>
+</div></section>
+<section class="wrap" id="contribute"><h2>함께 만들어 주세요</h2>
+<p>Law Semantic Diff는 아직 개발 중입니다. <strong>기능 제안, 버그 리포트, 문서 개선과 코드 기여를 환영합니다.</strong> 개발자가 아니어도 괜찮습니다. 잘못 연결된 조문이나 예상과 다른 판정을 발견하면 법령명과 가상의 사례를 알려 주세요.</p>
+<div class="links"><a href="https://github.com/serithemage/law-semantic-diff/issues/new/choose">제안·버그 제보 ↗</a><a href="https://github.com/serithemage/law-semantic-diff/blob/main/CONTRIBUTING.md">기여 방법 ↗</a><a href="https://github.com/serithemage/law-semantic-diff/security/advisories/new">보안 문제 비공개 신고 ↗</a></div></section>
 </main>
 <footer><div class="wrap"><p><a href="https://github.com/serithemage/law-semantic-diff/releases/tag/v0.1.0">소프트웨어 v0.1.0</a> · <a href="https://github.com/serithemage/law-semantic-diff/blob/main/CHANGELOG.md">변경 이력</a> · <a href="https://github.com/serithemage/law-semantic-diff/releases/tag/data-2026-12-13">법령 데이터 2026. 12. 13.</a></p><p>자료 출처　<a href="https://www.law.go.kr/">국가법령정보센터</a> · <a href="https://open.law.go.kr/">법제처 공동활용</a> · <a href="https://github.com/legalize-kr/legalize-kr/tree/325ccb98a77793892148cff3916654fc328e0219">legalize-kr</a></p><p>Law Semantic Diff · <a href="https://github.com/serithemage/law-semantic-diff/blob/main/NOTICE.md">자료 이용 조건</a> · <a href="https://github.com/serithemage/law-semantic-diff/issues/new/choose">이슈 등록</a></p></div></footer>
 <script>
@@ -191,6 +220,29 @@ function compareAge(){
 age.addEventListener('change',compareAge);
 citizen.addEventListener('change',compareAge);
 compareAge();
+const choices=document.querySelectorAll('.client-options button');
+function showGuide(selected){
+  for(const choice of choices){
+    choice.setAttribute('aria-pressed',String(choice===selected));
+    document.getElementById(choice.getAttribute('aria-controls')).hidden=choice!==selected;
+  }
+}
+for(const choice of choices)choice.onclick=()=>showGuide(choice);
+showGuide(choices[0]);
+for(const button of document.querySelectorAll('[data-copy]'))button.onclick=async()=>{
+  const text=document.getElementById(button.dataset.copy);
+  const status=button.closest('.prompt').querySelector('[role=status]');
+  try{
+    await navigator.clipboard.writeText(text.textContent);
+    status.textContent='복사했습니다. 앱의 대화창에 붙여 넣으세요.';
+  }catch{
+    const range=document.createRange();
+    range.selectNodeContents(text);
+    const selection=window.getSelection();
+    selection.removeAllRanges();selection.addRange(range);
+    status.textContent='선택한 요청문을 직접 복사하세요.';
+  }
+};
 const buttons=document.querySelectorAll('.filters button');
 for(const button of buttons)button.onclick=()=>{
  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
