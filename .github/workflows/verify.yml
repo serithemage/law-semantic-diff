@@ -24,6 +24,8 @@ jobs:
           uv run --locked python -m national.portable national.sqlite
           uv run --locked python -m national.check national.sqlite
           uv run --locked python -m national.explorer national.sqlite national.html
+      - name: Check Claude Desktop launch configuration and MCP tools
+        run: uv run --locked --extra mcp python -m national.mcp_check
       - name: Replay amendment impact analysis
         run: |
           uv run --locked python -m national.impact impact/proposal.json --depth 2 --records impact/records > replay.json
