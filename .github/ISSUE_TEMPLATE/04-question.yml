@@ -1,0 +1,22 @@
+name: 사용 방법 질문
+description: 명령 사용법, 연동 설정, 실험 결과를 읽는 방법을 질문합니다.
+title: "[질문] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [실험 안내](https://github.com/serithemage/law-semantic-diff/tree/main/experiments)와 [클라이언트 설정](https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md)을 참고하세요.
+        개인 사건, 인증 키, 비공개 문서를 올리지 마세요.
+  - type: textarea
+    id: question
+    attributes:
+      label: 궁금한 점
+      description: 하려는 작업과 어느 단계에서 막혔는지 알려 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: 확인한 문서나 시도한 방법
+      description: 사용한 기능과 참고한 페이지 링크가 있으면 알려 주세요.

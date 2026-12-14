@@ -106,6 +106,6 @@ uv run --locked python -m national.impact impact/proposal.json --depth 2 --recor
 
 ## 기여와 이용 조건
 
-[기여 안내](CONTRIBUTING.md) · [보안 신고](SECURITY.md) · [출처와 이용 조건](NOTICE.md)
+[이슈 등록](https://github.com/serithemage/law-semantic-diff/issues/new/choose) · [기여 안내](CONTRIBUTING.md) · [보안 신고](SECURITY.md) · [출처와 이용 조건](NOTICE.md)
 
 프로젝트 코드는 [Apache-2.0](LICENSE)을 적용한다. 법령 원문과 제3자 자료에는 각 출처의 이용 조건이 적용된다. 새로 추론할 때는 입력 문서가 모델 서비스에 전송될 수 있다.

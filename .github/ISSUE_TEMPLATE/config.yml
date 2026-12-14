@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 보안 취약점 비공개 신고
+    url: https://github.com/serithemage/law-semantic-diff/security/advisories/new
+    about: 인증정보 노출, 접근 제어 등 민감한 문제는 공개 이슈에 쓰지 마세요.
+  - name: ChatGPT와 Claude 설정 안내
+    url: https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md
+    about: 설치 방법, MCP 도구 목록과 연결 확인 질문을 먼저 살펴보세요.
+  - name: 실험 결과와 해석 범위
+    url: https://serithemage.github.io/law-semantic-diff/#limitations
+    about: 형식검증으로 확인할 수 있는 내용과 한계를 안내합니다.

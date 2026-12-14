@@ -1,6 +1,8 @@
 # 기여 안내
 
-재현 가능한 오류, 잘못 연결된 조문, 반례와 테스트를 환영합니다.
+[이슈 작성 화면](https://github.com/serithemage/law-semantic-diff/issues/new/choose)에서 법령 검토, 실행 오류, 기능·연구 제안, 사용 질문 중 하나를 선택하세요. 이슈는 공개되므로 가상 사례와 공개된 문서만 사용해 주세요. [보안 취약점은 비공개로 신고](https://github.com/serithemage/law-semantic-diff/security/advisories/new)해 주세요.
+
+## 코드와 테스트 기여
 
 1. 법령명, 조문 번호, 시행일, 공식 원문 링크를 기록합니다. 가상 변경은 실제 개정과 구분합니다.
 2. 기대 판정과 실제 판정이 갈리는 최소 사례를 만듭니다. 명세가 틀린 경우와 검증기가 틀린 경우를 구분합니다.

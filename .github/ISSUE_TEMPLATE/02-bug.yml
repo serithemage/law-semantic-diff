@@ -1,0 +1,42 @@
+name: 실행 오류 신고
+description: 설치, 데이터 복원, 검증기, MCP 연결 또는 웹 화면 오류를 신고합니다.
+title: "[오류] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        키, 토큰, 경로의 사용자 이름, 원본 로그와 미공개 자료를 공유하지 마세요.
+        보안 취약점은 [비공개로 신고](https://github.com/serithemage/law-semantic-diff/security/advisories/new)해 주세요.
+  - type: dropdown
+    id: component
+    attributes:
+      label: 오류가 발생한 곳
+      options:
+        - 설치 및 데이터 복원
+        - 명세 생성 및 형식검증
+        - 법령 그래프 및 개정 영향 분석
+        - ChatGPT 또는 Claude 연결
+        - GitHub Pages 및 법령 지도
+        - 기타
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 버전과 실행 환경
+      description: 확인 가능한 범위에서 릴리스 태그, OS, Python·uv, 브라우저 또는 클라이언트 버전을 적어 주세요.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 방법
+      description: 실행한 명령이나 화면에서 선택한 순서를 알려 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 기대한 결과와 실제 결과
+      description: 오류 메시지는 민감한 내용을 지우고 필요한 부분만 첨부해 주세요.
+    validations:
+      required: true

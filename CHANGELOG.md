@@ -2,6 +2,10 @@
 
 소프트웨어는 `vX.Y.Z`, 법령 데이터는 `data-YYYY-MM-DD` 태그로 구분합니다. 날짜는 한국 시간 기준입니다.
 
+## 미출시
+
+- 법령 검토, 실행 오류, 기능·연구 제안, 사용 질문을 위한 [GitHub 이슈 양식](https://github.com/serithemage/law-semantic-diff/issues/new/choose)과 비공개 보안 신고 링크를 추가했습니다.
+
 ## [v0.1.0](https://github.com/serithemage/law-semantic-diff/releases/tag/v0.1.0) · 2026-12-14
 
 첫 소프트웨어 릴리스입니다. 가상 개정안을 입력해 영향 후보를 찾고, 명세의 판정 차이를 검증하는 과정을 재현할 수 있습니다.

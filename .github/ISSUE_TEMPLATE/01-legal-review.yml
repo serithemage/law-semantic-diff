@@ -1,0 +1,46 @@
+name: 법령 근거·명세 오류 및 반례
+description: 조문 인용, 적용 시점, 모델 해석, 판정이 달라지는 입력을 검토합니다.
+title: "[법령 검토] "
+labels: ["legal-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        이슈와 첨부 파일은 공개됩니다. 실명이나 사건번호 대신 가상 사례를 사용해 주세요.
+        이 프로젝트는 개인 사건에 대한 법률 상담을 제공하지 않습니다.
+  - type: dropdown
+    id: category
+    attributes:
+      label: 검토 대상
+      options:
+        - 원문·판본·시행일
+        - 누락되거나 잘못된 조문 연결
+        - 형식 명세·예외·경과조치
+        - Z3 판정 또는 반례
+        - 분류가 어려움
+    validations:
+      required: true
+  - type: input
+    id: provision
+    attributes:
+      label: 법령명과 조문 또는 실험 이름
+      placeholder: 예) 국민투표법 제9조와 공직선거법 제15조 제1항
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 검토 근거
+      description: 확인한 시행일, 국가법령정보센터 링크, 보고서 위치 등을 남겨 주세요. 가상 개정이라면 변경할 문구를 적어 주세요.
+  - type: textarea
+    id: finding
+    attributes:
+      label: 어떤 판정이나 설명을 다시 검토해야 하나요?
+      description: 현재 결과와 예상한 결과, 그 이유를 알려 주세요. 결론이 불확실하다면 쟁점만 적어도 됩니다.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 차이가 나타나는 최소 입력
+      description: 가상의 나이·소득·날짜나 공개 가능한 JSON 명세가 있으면 적어 주세요.
