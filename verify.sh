@@ -14,3 +14,4 @@ uv run --locked python -m experiments.benchmark.age --check
 uv run --locked python -m experiments.dual.check --check > /dev/null
 uv run --locked python -m experiments.cross_model.check --check > /dev/null
 uv run --locked python -m experiments.compound.check
+uv run --locked python -m harness check

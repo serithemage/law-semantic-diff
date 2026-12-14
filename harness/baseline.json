@@ -1,0 +1,15 @@
+{
+  "age-18-included": {"case":"candidacy","input":{"age":18,"paragraph":2},"before":false,"after":true},
+  "age-17-excluded": {"case":"candidacy","input":{"age":17,"paragraph":2},"before":false,"after":false},
+  "unchanged-president": {"case":"candidacy","input":{"age":39,"paragraph":1},"before":false,"after":false},
+  "late-return": {"case":"local","input":{"age":18,"days_from_effect":0,"registration_days":40,"special_return":1,"registered_since_roll":1,"citizen":1},"before":false,"after":true},
+  "before-commencement": {"case":"local","input":{"age":18,"days_from_effect":-1,"registration_days":60,"special_return":0,"registered_since_roll":1,"citizen":1},"before":false,"after":false},
+  "income-boundary": {"case":"benefit","input":{"age":65,"income":45000000},"before":true,"after":false},
+  "protected-day-89": {"case":"transition","input":{"day":89,"income":45000000,"existing":1},"before":true,"after":true},
+  "expired-day-90": {"case":"transition","input":{"day":90,"income":45000000,"existing":1},"before":true,"after":false},
+  "strict-waiver": {"case":"grant","input":{"years":0,"points":60,"suspended":1,"waiver":1,"fraud":0},"before":false,"after":false},
+  "fraud-override": {"case":"grant","input":{"years":4,"points":90,"suspended":0,"waiver":1,"fraud":1},"before":false,"after":false},
+  "different-statute-same-number": {"case":"impact","article":"001725:221","status":"unrelated"},
+  "indirect-review": {"case":"impact","article":"001725:38","status":"review"},
+  "referendum": {"case":"impact","article":"001723:9","status":"changed"}
+}
