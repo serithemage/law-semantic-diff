@@ -54,6 +54,8 @@ class PublicationTests(unittest.TestCase):
                 report.index('id="principle"'), report.index('id="results"')
             )
             self.assertIn("const votes=" + json.dumps(voting_examples()) + ";", report)
+            self.assertIn('href="#clients"', report)
+            self.assertIn('id="clients"', report)
             self.assertIn('href="#audience"', report)
             self.assertIn('id="audience"', report)
             self.assertEqual(report.count("<dt>"), 8)

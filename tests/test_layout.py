@@ -26,6 +26,7 @@ class LayoutTest(unittest.TestCase):
             "national",
             "impact",
             "publication",
+            "docs",
         ):
             docs.extend((ROOT / directory).rglob("*.md"))
         for doc in docs:
@@ -39,4 +40,4 @@ class LayoutTest(unittest.TestCase):
         links = re.findall(r'law-semantic-diff/(?:tree|blob)/main/([^"]+)', text)
         self.assertTrue(links)
         for link in links:
-            self.assertTrue((ROOT / link).exists(), link)
+            self.assertTrue((ROOT / link.split("#")[0]).exists(), link)

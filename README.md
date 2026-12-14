@@ -6,6 +6,20 @@
 
 > **검증 범위** · Z3는 주어진 조건식과 입력 범위 안에서 판정의 차이를 찾는다. 실제 사건에 적용하기 전에 [프로젝트의 근본적인 한계](#프로젝트의-근본적인-한계)를 확인한다.
 
+## ChatGPT와 Claude에서 사용하기
+
+**실험 결과만 궁금하다면** [후보 33건 CSV](https://serithemage.github.io/law-semantic-diff/results.csv)를 받아 대화에 첨부하고 “판정이 바뀐 6건 중 중간 조문의 해석이 필요한 사례를 따로 보여 줘”라고 질문한다.
+
+**조문을 조회하거나 조건식을 직접 비교하려면** [MCP 설정 가이드](docs/clients.md)를 따른다. GitHub Pages는 정적 보고서이며 공용 MCP 서버 주소는 제공하지 않는다.
+
+| 클라이언트 | 설정 방법 |
+|---|---|
+| [Claude Desktop](docs/clients.md#desktop) | 로컬 DB를 복원하고 자동 생성한 설정을 `claude_desktop_config.json`에 병합한 뒤 앱을 다시 시작한다. |
+| [ChatGPT 웹](docs/clients.md#chatgpt) | 지원 계정의 Plugins에서 관리자가 준비한 HTTPS MCP 주소 또는 지원되는 터널을 연결한다. |
+| [Claude 웹](docs/clients.md#claude) | Customize → Connectors에서 관리자가 제공한 HTTPS MCP 주소를 추가한다. |
+
+읽기 전용 도구는 저장된 조문 조회, 참조 경로 탐색, 실험 결과 조회, Z3 조건식 비교를 지원한다. [도구별 확인 질문](docs/clients.md#test)으로 연결을 점검한다.
+
 ## 누구에게 유용할까?
 
 법령 개정으로 **누가 새로 혜택을 받고, 누가 기존 자격을 잃는지** 검토하거나 함께 확인할 조문을 찾는 사람에게 유용하다. 지금은 연구자가 실험을 재현하고 입법·정책 전문가가 검토할 사례를 선별하는 데 적합하다.
@@ -56,6 +70,7 @@
 | [examples/](examples/) | 최소 실행 예제와 공직선거법 기준 명세 |
 | [experiments/](experiments/README.md) | 실험별 코드, 입력, 프롬프트, 모델 응답과 결과 |
 | [impact/](impact/) | 대표 가상 개정안과 후보 33건의 분석 기록 |
+| [docs/](docs/clients.md) | ChatGPT·Claude 클라이언트 설치와 연결 안내 |
 | [tests/](tests/) | 엔진, 실험, 그래프 및 배포 테스트 |
 | [publication/](publication/) | GitHub Pages 보고서, 공유 이미지와 빌드 도구 |
 | [.github/workflows/](.github/workflows/) | 데이터 복원, 실험 재현, 검증 및 Pages 배포 |
