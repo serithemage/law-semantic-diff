@@ -4,6 +4,8 @@
 
 ## 미출시
 
+- [법령 검토 하네스](harness/README.md)를 추가했습니다. GitHub 이슈에서 검토용 초안을 만들고 승인된 사례의 회귀 검사, 경계 입력 대조, 변이 검사와 모델 재생 결과를 CI에 기록합니다.
+
 - 비개발자용 Claude·ChatGPT(Codex)·Gemini 데스크톱 및 모바일 안내를 추가했습니다. [웹 보고서](https://serithemage.github.io/law-semantic-diff/#clients)에서 작업 요청문을 복사할 수 있습니다.
 
 - 법령 검토, 실행 오류, 기능·연구 제안, 사용 질문을 위한 [GitHub 이슈 양식](https://github.com/serithemage/law-semantic-diff/issues/new/choose)과 비공개 보안 신고 링크를 추가했습니다.

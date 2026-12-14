@@ -141,6 +141,7 @@ Law Semantic Diff의 experiment_results 도구를 실제로 호출해 줘.
 | [experiments/](experiments/README.md) | 실험별 코드, 입력, 프롬프트, 모델 응답과 결과 |
 | [impact/](impact/) | 대표 가상 개정안과 후보 33건의 분석 기록 |
 | [docs/](docs/clients.md) | Claude·ChatGPT·Gemini 앱별 사용 안내 |
+| [harness/](harness/README.md) | 이슈 접수, 독립 검토, 경계값·변이·모델 회귀 검사 |
 | [tests/](tests/) | 엔진, 실험, 그래프 및 배포 테스트 |
 | [publication/](publication/) | GitHub Pages 보고서, 공유 이미지와 빌드 도구 |
 | [.github/workflows/](.github/workflows/) | 데이터 복원, 실험 재현, 검증 및 Pages 배포 |
@@ -177,6 +178,8 @@ uv run --locked python -m national.impact impact/proposal.json --depth 2 --recor
 ## 기여와 이용 조건
 
 **Law Semantic Diff는 아직 개발 중입니다. 기능 제안, 버그 리포트, 문서 개선과 코드 기여를 환영합니다.** 개발자가 아니어도 괜찮습니다. 잘못 연결된 조문이나 예상과 다른 판정을 발견했다면 법령명과 가상의 사례를 알려 주세요. 공개 이슈에는 개인정보나 비밀키를 올리지 마세요.
+
+법령이나 명세의 오류를 발견하면 [법령 검토 양식](https://github.com/serithemage/law-semantic-diff/issues/new?template=01-legal-review.yml)에 상황을 설명해 주세요. 코드를 작성할 필요가 없습니다. 검토와 승인을 거친 사례는 [회귀 테스트](harness/README.md)로 재사용합니다.
 
 [이슈 등록](https://github.com/serithemage/law-semantic-diff/issues/new/choose) · [기여 안내](CONTRIBUTING.md) · [보안 신고](SECURITY.md) · [출처와 이용 조건](NOTICE.md)
 

@@ -2,6 +2,10 @@
 
 [이슈 작성 화면](https://github.com/serithemage/law-semantic-diff/issues/new/choose)에서 법령 검토, 실행 오류, 기능·연구 제안, 사용 질문 중 하나를 선택하세요. 이슈는 공개되므로 가상 사례와 공개된 문서만 사용해 주세요. [보안 취약점은 비공개로 신고](https://github.com/serithemage/law-semantic-diff/security/advisories/new)해 주세요.
 
+## 법령 전문가와 비개발자의 기여
+
+법령 검토 이슈에 공개된 조문과 기대 판정을 적어 주세요. JSON 입력은 선택 사항입니다. [검토 및 승인 절차](harness/README.md)를 거친 사례는 다음 변경부터 자동 회귀 테스트에 포함됩니다. 검토자는 제보자와 달라야 하며 라벨만으로 승인되지 않습니다.
+
 ## 코드와 테스트 기여
 
 1. 법령명, 조문 번호, 시행일, 공식 원문 링크를 기록합니다. 가상 변경은 실제 개정과 구분합니다.

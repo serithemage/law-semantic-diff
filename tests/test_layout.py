@@ -27,6 +27,7 @@ class LayoutTest(unittest.TestCase):
             "impact",
             "publication",
             "docs",
+            "harness",
         ):
             docs.extend((ROOT / directory).rglob("*.md"))
         for doc in docs:
