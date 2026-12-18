@@ -17,6 +17,10 @@ async def check(port=None):
     else:
         entry = client_config()["mcpServers"]["law-semantic-diff"]
         transport = stdio_client(StdioServerParameters(**entry))
+    await check_transport(transport)
+
+
+async def check_transport(transport):
     async with transport as streams, ClientSession(*streams[:2]) as session:
         await session.initialize()
         tools = (await session.list_tools()).tools
