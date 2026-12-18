@@ -25,13 +25,66 @@ CREATE VIEW interlaw AS SELECT substr(src,1,6) origin,substr(dst,1,6) target,kin
 """
 
 
+# Additions stay outside SCHEMA so that earlier editions and the pinned research
+# snapshot keep their layout. A missing table means the data was never collected.
+EXTRA = """
+CREATE TABLE article_date(node TEXT PRIMARY KEY, effective TEXT, changed TEXT);
+CREATE TABLE upcoming_law(key TEXT PRIMARY KEY, id TEXT, mst TEXT, effective TEXT, promulgated TEXT, name TEXT, amendment TEXT, status TEXT);
+CREATE TABLE upcoming_node(version TEXT, law TEXT, article TEXT, title TEXT, body TEXT, effective TEXT, changed TEXT);
+CREATE INDEX upcoming_article ON upcoming_node(law, article);
+"""
+
+
 def rows_for(folder, lid, row):
-    mst, date, source, rows = json.loads(
+    mst, date, source, rows, *dates = json.loads(
         (folder / "cache" / (lid + ".json")).read_text()
     )
     if not rows or mst != row["법령일련번호"] or date != row["시행일자"]:
         raise ValueError(f"missing or stale law {lid}")
-    return source, rows
+    return source, rows, dates[0] if dates else {}
+
+
+def extend(db, folder, laws):
+    """Store article dates and upcoming versions apart from the current graph."""
+    db.executescript(EXTRA)
+    for lid, row in laws.items():
+        _, _, dates = rows_for(folder, lid, row)
+        db.executemany(
+            "INSERT INTO article_date VALUES(?,?,?)",
+            [(f"{lid}:{n}", *pair) for n, pair in dates.items()],
+        )
+    path = folder / "upcoming.json"
+    if not path.exists():
+        return
+    data = json.loads(path.read_text())
+    for key, item in data["versions"].items():
+        db.execute(
+            "INSERT INTO upcoming_law VALUES(?,?,?,?,?,?,?,?)",
+            (
+                key,
+                item["법령ID"],
+                item["법령일련번호"],
+                item["시행일자"],
+                item["공포일자"],
+                item["법령명한글"],
+                item["제개정구분명"],
+                item["status"],
+            ),
+        )
+        db.executemany(
+            "INSERT INTO upcoming_node VALUES(?,?,?,?,?,?,?)",
+            [(key, item["법령ID"], *r) for r in item["rows"]],
+        )
+    states = Counter(item["status"] for item in data["versions"].values())
+    summary = data["meta"] | {
+        "versions": len(data["versions"]),
+        "pending": states["pending"],
+        "failed": states["failed"],
+    }
+    db.execute(
+        "insert into meta values('upcoming',?)",
+        (json.dumps(summary, ensure_ascii=False, sort_keys=True),),
+    )
 
 
 def build(db, folder):
@@ -41,7 +94,7 @@ def build(db, folder):
     known = set()
     count = Counter()
     for lid, row in laws.items():
-        source, rows = rows_for(folder, lid, row)
+        source, rows, _ = rows_for(folder, lid, row)
         count[source] += 1
         db.execute(
             "INSERT INTO law VALUES(?,?,?,?,?,?,?)",
@@ -62,11 +115,12 @@ def build(db, folder):
         known.update(x[0] for x in nodes)
         db.executemany("INSERT INTO node VALUES(?,?,?,?,?)", nodes)
     for lid, row in laws.items():
-        _, rows = rows_for(folder, lid, row)
+        _, rows, _ = rows_for(folder, lid, row)
         db.executemany(
             "INSERT INTO edge VALUES(?,?,?,?,?,?)", edges(laws, rows, lid, names, known)
         )
     db.executescript(INDEXES)
+    extend(db, folder, laws)
     stats = {
         "deleted_markers": db.execute(
             "select count(*) from node where ltrim(body) like '삭제%'"

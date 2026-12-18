@@ -11,6 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from .edition import catalog, materialize, storage
+from .effective import article_effective, upcoming
 from .refresh import load_inventory
 
 
@@ -210,6 +211,22 @@ def compare(
             for j, (src, dst) in enumerate(path, 1)
         ]
 
+    def dated(i, row):
+        if row:
+            row["article_effective"] = article_effective(
+                dbs[i], f"{lid}:{row['number']}", editions[i]["as_of"]
+            )
+        return row
+
+    def side(i):
+        return {
+            "edition": editions[i],
+            "law": origin(i, lid),
+            "upcoming": upcoming(
+                dbs[i], lid, editions[i]["as_of"], number or None, limit=10, size=300
+            ),
+        }
+
     results = []
     for kind, payload in items[offset : offset + limit]:
         if kind.startswith("link_"):
@@ -238,15 +255,15 @@ def compare(
             results.append(
                 {
                     "change": kind,
-                    "before": excerpt(texts[0], a, start),
-                    "after": excerpt(texts[1], b, start),
+                    "before": dated(0, excerpt(texts[0], a, start)),
+                    "after": dated(1, excerpt(texts[1], b, start)),
                     "possible_numbers": candidates[:25],
                     "candidate_count": len(candidates),
                 }
             )
     return {
-        "before": {"edition": editions[0], "law": origin(0, lid)},
-        "after": {"edition": editions[1], "law": origin(1, lid)},
+        "before": side(0),
+        "after": side(1),
         "date_changes": [
             key
             for key in ("promulgated", "effective")
@@ -264,7 +281,7 @@ def compare(
             "depth": depth,
             "inferred": inferred,
         },
-        "note": "저장된 본문과 연결된 인용 경로의 차이입니다. 이동은 동일 제목·본문으로 추정하며 법적 영향은 별도 검토가 필요합니다.",
+        "note": "저장된 본문과 연결된 인용 경로의 차이입니다. 이동은 동일 제목·본문으로 추정하며 법적 영향은 별도 검토가 필요합니다. 시행 예정 조문(upcoming)은 비교 대상에 넣지 않고 따로 표시합니다. 조문별 시행일(article_effective)이 unknown이면 수집한 근거가 없다는 뜻입니다.",
     }
 
 
