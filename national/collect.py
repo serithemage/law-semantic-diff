@@ -57,25 +57,74 @@ def api(endpoint, **params):
     return ET.fromstring(data)
 
 
+def count(root):
+    if not (root.findtext("totalCnt") or "").isdigit():
+        # Never log a raw upstream response. It can echo caller details.
+        reason = " ".join(root.itertext())
+        if "IP" in reason.upper() and "등록" in reason:
+            raise ValueError("Law API rejected source IP/domain registration")
+        if "사용자" in reason and "검증" in reason:
+            raise ValueError("Law API rejected user verification")
+        if "초과" in reason:
+            raise ValueError("Law API limit exceeded")
+        raise ValueError(
+            "Inventory unavailable. Check LAW_OC, registered IP and API status."
+        )
+    return int(root.findtext("totalCnt"))
+
+
+def upcoming():
+    """List promulgated versions that are not yet in force. One promulgation can
+    take effect on several dates, so the key is law ID, serial and effective date."""
+    rows = {}
+    seen = 0
+    page = 1
+    expected = None
+    while True:
+        root = api("lawSearch", target="eflaw", nw=2, display=100, page=page)
+        total = count(root)
+        if expected is not None and expected != total:
+            raise ValueError("upcoming inventory changed while paging")
+        expected = total
+        found = root.findall("law")
+        if total and not found:
+            raise ValueError("empty page")
+        for law in found:
+            if law.findtext("현행연혁코드") != "시행예정":
+                raise ValueError("unexpected status")
+            row = {
+                k: (law.findtext(k) or "").strip()
+                for k in [
+                    "법령ID",
+                    "법령일련번호",
+                    "법령명한글",
+                    "시행일자",
+                    "공포일자",
+                    "제개정구분명",
+                ]
+            }
+            key = "-".join(row[k] for k in ("법령ID", "법령일련번호", "시행일자"))
+            if not all(part.isdigit() for part in key.split("-")):
+                raise ValueError("invalid upcoming record")
+            if rows.setdefault(key, row) != row:
+                raise ValueError("conflicting upcoming record")
+            seen += 1
+        if page * 100 >= total:
+            break
+        page += 1
+        time.sleep(0.15)
+    if seen != total:
+        raise ValueError((seen, total))
+    return rows
+
+
 def inventory():
     rows = {}
     page = 1
     expected = None
     while True:
         root = api("lawSearch", target="law", nw=3, display=100, page=page)
-        if not (root.findtext("totalCnt") or "").isdigit():
-            # Never log a raw upstream response. It can echo caller details.
-            reason = " ".join(root.itertext())
-            if "IP" in reason.upper() and "등록" in reason:
-                raise ValueError("Law API rejected source IP/domain registration")
-            if "사용자" in reason and "검증" in reason:
-                raise ValueError("Law API rejected user verification")
-            if "초과" in reason:
-                raise ValueError("Law API limit exceeded")
-            raise ValueError(
-                "Inventory unavailable. Check LAW_OC, registered IP and API status."
-            )
-        total = int(root.findtext("totalCnt"))
+        total = count(root)
         if expected is not None and expected != total:
             raise ValueError("inventory changed while paging")
         expected = total

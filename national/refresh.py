@@ -8,16 +8,19 @@ import os
 import re
 import shutil
 import sqlite3
+import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
 from contextlib import closing
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 from .build import build
-from .collect import inventory
+from .collect import inventory, upcoming
 from .edition import PINNED, download
 from .portable import checksum
 from .sync import save, sync
+from .sync import upcoming as fetch_upcoming
 
 KST = timezone(timedelta(hours=9))
 FIELDS = ("법령명한글", "법령구분명", "법령일련번호", "시행일자", "소관부처명")
@@ -62,9 +65,75 @@ def verify(path, laws):
             "select 1 from edge e left join node a on e.src=a.id left join node b on e.dst=b.id where a.id is null or (e.dst is not null and b.id is null) limit 1"
         ).fetchone():
             raise ValueError("Broken reference")
+        names = tables(db)
+        if (
+            "article_date" in names
+            and db.execute(
+                "select 1 from article_date d left join node n on d.node=n.id where n.id is null limit 1"
+            ).fetchone()
+        ):
+            raise ValueError("Broken article date")
+        if (
+            "upcoming_node" in names
+            and db.execute(
+                "select 1 from upcoming_node n left join upcoming_law l on n.version=l.key where l.key is null or l.status!='collected' limit 1"
+            ).fetchone()
+        ):
+            raise ValueError("Broken upcoming version")
 
 
-def rebuild(previous, old, laws, work):
+def tables(db):
+    return {
+        r[0] for r in db.execute("select name from sqlite_master where type='table'")
+    }
+
+
+def stored_upcoming(db):
+    """Read back upcoming versions. Editions built before this data return None."""
+    if "upcoming_law" not in tables(db):
+        return None
+    meta = db.execute("select value from meta where key='upcoming'").fetchone()
+    if not meta:
+        return None
+    meta = json.loads(meta[0])
+    versions = {}
+    for key, lid, mst, effective, issued, name, amendment, status in db.execute(
+        "select * from upcoming_law order by rowid"
+    ).fetchall():
+        versions[key] = {
+            "법령ID": lid,
+            "법령일련번호": mst,
+            "법령명한글": name,
+            "시행일자": effective,
+            "공포일자": issued,
+            "제개정구분명": amendment,
+            "status": status,
+            "rows": [
+                list(row)
+                for row in db.execute(
+                    "select article,title,body,effective,changed from upcoming_node where version=? order by rowid",
+                    (key,),
+                )
+            ],
+        }
+    return {
+        "meta": {k: meta[k] for k in ("collected_at", "inventory")},
+        "versions": versions,
+    }
+
+
+def upcoming_plan(path):
+    with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        if "upcoming_law" not in tables(db):
+            return None
+        meta = db.execute("select value from meta where key='upcoming'").fetchone()
+    if not meta:
+        return None
+    meta = json.loads(meta[0])
+    return {k: meta[k] for k in ("inventory", "pending")}
+
+
+def rebuild(previous, old, laws, work, listing=None, checked=None):
     validate_inventory(laws)
     missing = old.keys() - laws.keys()
     if missing:
@@ -75,15 +144,39 @@ def rebuild(previous, old, laws, work):
     with closing(
         sqlite3.connect(previous.resolve().as_uri() + "?mode=ro", uri=True)
     ) as db:
-        for lid, source in db.execute("select id,source from law"):
+        dated = "article_date" in tables(db)
+        for lid, source in db.execute("select id,source from law").fetchall():
             if old[lid] != laws[lid]:
                 continue
             rows = db.execute(
                 "select article,title,body from node where law=? and article!='*' order by rowid",
                 (lid,),
             ).fetchall()
-            save(cache, lid, laws[lid], source, rows)
+            dates = (
+                {
+                    n: [effective, changed]
+                    for n, effective, changed in db.execute(
+                        "select n.article,d.effective,d.changed from article_date d join node n on n.id=d.node where n.law=?",
+                        (lid,),
+                    )
+                }
+                if dated
+                else {}
+            )
+            save(cache, lid, laws[lid], source, rows, dates)
+        stored = stored_upcoming(db)
     sync(work)
+    if listing is not None:
+        stored = {
+            "meta": {
+                "collected_at": (checked or datetime.now(UTC)).isoformat(),
+                "inventory": hashlib.sha256(encode(listing)).hexdigest(),
+            },
+            "versions": fetch_upcoming(listing, stored["versions"] if stored else {}),
+        }
+    # Without a new list the earlier data and its collection time are kept as is.
+    if stored:
+        (work / "upcoming.json").write_text(json.dumps(stored, ensure_ascii=False))
     path = work / "next.sqlite"
     with closing(sqlite3.connect(path)) as db:
         build(db, work)
@@ -116,6 +209,9 @@ def stage(client, bucket, path, laws, work, checked=None):
     data = encode(laws)
     index = hashlib.sha256(data).hexdigest()
     manifest = PINNED | {"sha256": sha, "inventory": index}
+    plan = upcoming_plan(path)
+    if plan:
+        manifest["upcoming"] = plan
     if checked:
         manifest.update(
             version=f"law-{sha}",
@@ -151,18 +247,35 @@ def remember(current, updated):
     return updated | {"history": history}
 
 
+def upcoming_listing():
+    """Upcoming versions are supplementary. Their failure must not block current law."""
+    try:
+        return upcoming()
+    except (ValueError, OSError, subprocess.SubprocessError, ET.ParseError) as exc:
+        # Never log the message. An upstream response can echo caller details.
+        print("Upcoming inventory held", type(exc).__name__, flush=True)
+        return None
+
+
 def refresh(client, bucket, work):
     current, etag = read(client, bucket, "current.json")
     old = load_inventory(client, bucket, current)
     laws = inventory()
     validate_inventory(laws)
     checked = datetime.now(UTC)
-    if laws == old:
+    listing = upcoming_listing()
+    plan = current.get("upcoming") or {}
+    # Unfetched versions from a bounded batch are completed on following runs.
+    fresh = listing is None or (
+        hashlib.sha256(encode(listing)).hexdigest() == plan.get("inventory")
+        and not plan.get("pending")
+    )
+    if laws == old and fresh:
         updated = current | {"checked_at": checked.isoformat()}
     else:
         previous = work / "previous.sqlite"
         download(client, bucket, current, previous)
-        path = rebuild(previous, old, laws, work)
+        path = rebuild(previous, old, laws, work, listing, checked)
         if inventory() != laws:
             raise ValueError("Inventory changed during rebuild")
         updated = stage(client, bucket, path, laws, work, checked)

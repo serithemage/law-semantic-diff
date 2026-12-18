@@ -53,6 +53,11 @@ class RefreshTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.db = self.root / "research.sqlite"
         self.store = Objects()
+        # The upcoming list is covered in test_effective. Here it is unreachable.
+        self.enterContext(
+            patch("national.refresh.upcoming", side_effect=OSError("offline"))
+        )
+        self.enterContext(patch("builtins.print"))
         self.laws = {
             "000001": law("000001", "기본법"),
             "000002": law("000002", "다른법"),
