@@ -55,6 +55,8 @@ uv run --locked python -m unittest tests.test_harness
 | 변이 검사 | 생성 명세의 부등호 19개를 각각 뒤집어 경계 반례 19개 검출 |
 | 모델 기록 재생 | 연령 문장 16건씩 대조. Astra JSON은 기준 일치 16건, Apple 구조화 Catala는 일치 8건·의미 오류 6건·무효 2건 |
 
+실제 개정 사례의 기대를 먼저 기록하고 후보 탐지를 채점하는 방법은 [개정 사례 평가](EVALUATION.md)에 있다. 그 평가에서 승인된 반례는 `{"case":"amendment",...}` 형식으로 위 승인 절차를 거친다.
+
 경계 입력은 각 변수의 최솟값·최댓값과 비교값 및 양옆 정수를 조합해 생성한다. 단위 테스트의 성공은 법적 판단의 정확도를 뜻하지 않는다. 모델별 수치는 저장된 실험의 재현 결과이며 같은 입력을 다시 추론한 수치가 아니다. 자세한 내용은 [모델 비교의 한계](../experiments/cross_model/README.md)를 참고한다.
 
 [CI](https://github.com/serithemage/law-semantic-diff/actions/workflows/verify.yml)에서 regression-results를 다운로드하면 사례 수, 승인 재확인 여부, 입력·모델 기록·기준 명세의 해시와 불일치 입력을 확인할 수 있다. 수집 단계의 초안은 14일, CI 보고서는 30일 보관한다.
