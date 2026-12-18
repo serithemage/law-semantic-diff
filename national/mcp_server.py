@@ -15,7 +15,7 @@ from lawdiff import compare, unique_keys
 from lawdiff.io import read
 from national.changes import archived, available
 from national.edition import PINNED, catalog, describe, materialize, select
-from national.impact import article
+from national.effective import read_article
 from national.query import lookup, trace
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,17 +77,20 @@ def create_server(database, port=8000):
 
     @server.tool(annotations=READ_ONLY)
     def article_text(
-        law: str, number: str, offset: int = 0, as_of: str = ""
+        law: str,
+        number: str,
+        offset: int = 0,
+        as_of: str = "",
+        upcoming_version: str = "",
     ) -> dict[str, object]:
-        """Read up to 4000 characters of a Korean article from the snapshot. Optional as_of selects an exact stored YYYY-MM-DD edition. Use 공직선거법 and 15, or an ID and 24의3."""
+        """Read up to 4000 characters of a Korean article from the snapshot. Optional as_of selects an exact stored YYYY-MM-DD edition. Use 공직선거법 and 15, or an ID and 24의3. The body is current law. article_effective is the article's own effective date, or unknown when not collected. upcoming lists not-yet-effective text of the article. Pass one of its version keys as upcoming_version to read that text instead."""
         if offset < 0:
             raise ValueError("offset must be nonnegative")
         with opened(as_of) as (db, edition):
-            row = article(db, lookup(db, law, number))
+            row = read_article(db, edition["as_of"], law, number, upcoming_version)
         body = row["body"]
         row["body"] = body[offset : offset + 4000]
         row["next_offset"] = offset + 4000 if offset + 4000 < len(body) else None
-        row["url"] = "https://www.law.go.kr/lsInfoP.do?lsiSeq=" + row["mst"]
         return row | {"edition": edition}
 
     @server.tool(annotations=READ_ONLY)

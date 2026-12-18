@@ -56,6 +56,15 @@ async def check_transport(transport):
             and "18세 이상의 국민" not in article["body"]
         ):
             raise ValueError("article text mismatch")
+        # The research edition predates article dates. It must say so, not guess.
+        if article["listing"] != "현행" or (
+            article["edition"]["version"] == "data-2026-12-13"
+            and (
+                article["article_effective"]["status"] != "unknown"
+                or article["upcoming"]["status"] != "unknown"
+            )
+        ):
+            raise ValueError("unexpected article date")
         graph = await call(
             "trace_references", law="공직선거법", number="15", reverse=True
         )
