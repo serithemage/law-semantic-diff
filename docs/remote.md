@@ -1,5 +1,25 @@
 # 원격 MCP 연결
 
+<a id="oauth"></a>
+## ChatGPT 웹과 Gemini에서 연결하기
+
+운영자가 발급한 **개인 로그인 키**가 필요합니다. Claude용 토큰과 다릅니다. 두 서비스의 서버 주소는 같습니다.
+
+```text
+https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp
+```
+
+1. **ChatGPT 웹**에서는 맞춤 MCP 추가 권한이 있는 계정으로 **Plugins → ＋ → Add custom MCP server**를 여세요. 주소를 입력하고 OAuth와 자동 클라이언트 등록(DCR)을 선택하세요. **Scan Tools**를 누르세요. [계정 및 권한 안내](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+2. **Gemini**에서는 지원 계정의 웹 브라우저에서 **Settings → Connected Apps → Custom apps → Add a custom app**을 열고 주소를 입력하세요. **Next**를 누르세요. [Google 지원 요건](https://support.google.com/gemini/answer/17209137?hl=en)
+3. 사용하는 앱에서 인증 화면이 열리면 주소 표시줄의 호스트가 위 서버와 일치하는지 확인하세요. 직접 시작한 요청만 승인하세요. 로그인 키는 서버의 비밀번호 칸에만 입력하세요. 대화, URL, OAuth 클라이언트 보안 비밀 칸에 넣지 마세요.
+4. 새 대화에서 [확인 질문](clients.md#test)을 보내세요. 도구 입력이 AWS 서울 리전으로 전송되므로 개인정보나 비공개 자료를 입력하지 마세요.
+
+### 휴대폰에서 사용하기
+
+- **Gemini**는 웹에서 연결한 뒤 같은 계정의 앱에서 **@**로 맞춤 앱을 선택합니다.
+- **ChatGPT**는 맞춤 MCP 직접 연결을 웹에서만 지원합니다. [플러그인](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)은 모바일에서도 찾을 수 있지만 도구 지원은 환경에 따라 다릅니다. 웹에서 개인 ZIP을 추가할 수 있다면 [테스트 패키지 소스](../infra/plugin)를 사용해 같은 계정의 모바일에서 도구 실행 표시를 확인하세요. 웹에서 등록해도 모바일 사용이 보장되지는 않습니다.
+- 서버 측 OAuth 흐름은 각 서비스의 콜백 형식을 모사해 시험했습니다. 실제 ChatGPT·Gemini 계정에서의 연결은 검증하지 않았습니다. 연결이 어렵다면 [파일 첨부](clients.md#file)를 사용하세요.
+
 <a id="mobile"></a>
 ## Claude 웹에서 등록하고 휴대폰에서 사용하기
 
@@ -19,9 +39,6 @@
 토큰은 인증 칸에만 입력하세요. URL이나 대화에 넣지 마세요. 도구 입력은 AWS 서울 리전으로 전달됩니다. 개인정보나 비공개 사건 자료는 입력하지 마세요.
 
 배포 서버에서 MCP 클라이언트로 인증과 도구 4개를 확인했습니다. 휴대폰 절차는 [Claude 인증 설정](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)과 [모바일 안내](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)를 따릅니다. 실제 휴대폰 앱에서는 검증하지 않았습니다.
-
-- [ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)의 맞춤 MCP 연결은 웹 전용입니다.
-- [Gemini](https://support.google.com/gemini/answer/17209137?hl=en)는 웹에서 등록하고 모바일에서 사용할 수 있습니다. 이 서버의 고정 Bearer 인증 지원 여부는 확인되지 않았습니다.
 
 ## 조직에서 별도 서버 운영하기
 

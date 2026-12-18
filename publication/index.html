@@ -158,7 +158,7 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 <div class="wrap client-guide">
 <h2 id="clients-title">비개발자를 위한 앱 설정 안내</h2>
 <p class="intro">개발 경험이 없다면 여기서 시작하세요. 아래에서 앱을 고르고 요청문을 복사해 대화창에 붙여 넣으세요.</p>
-<p>운영자에게 토큰을 받았다면 <b>휴대폰에서 MCP 사용</b>을 선택하세요. Claude 웹에서 한 번 연결하면 컴퓨터를 꺼도 모바일 앱에서 법령을 조회할 수 있습니다.</p>
+<p>운영자에게 로그인 키나 토큰을 받았다면 <b>휴대폰에서 MCP 사용</b>을 선택하세요. Claude 웹에서 한 번 연결하면 컴퓨터를 꺼도 모바일 앱에서 법령을 조회할 수 있습니다.</p>
 <div class="client-options" role="group" aria-label="앱과 사용 방법 선택"><button aria-pressed="true" aria-controls="panel-file">설치 없이 시작</button><button aria-pressed="false" aria-controls="panel-remote">휴대폰에서 MCP 사용</button><button aria-pressed="false" aria-controls="panel-claude">Claude</button><button aria-pressed="false" aria-controls="panel-chatgpt">ChatGPT (Codex)</button><button aria-pressed="false" aria-controls="panel-gemini">Gemini</button><button aria-pressed="false" aria-controls="panel-test">연결 확인</button></div>
 <div class="client-panel" id="panel-file">
 <div><h3>휴대폰만 있어도 됩니다</h3><p><a href="results.csv" download>실험 결과 파일 받기</a>를 누르고 새 대화의 ＋ 또는 클립에서 <b>results.csv</b>를 첨부하세요. 아래 요청문은 세 앱에서 모두 쓸 수 있습니다.</p><p>파일로는 공개 실험의 결과를 읽을 수 있습니다. 새 조문을 조회하거나 검증기를 실행하려면 도구 연결이 필요합니다.</p>
@@ -167,15 +167,19 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 <p id="text-file"><!--PROMPT:file--></p><span role="status"></span></div>
 </div>
 <div class="client-panel" id="panel-remote">
-<div><h3>Claude 웹에서 등록하고 앱에서 사용하세요</h3>
+<div><h3>ChatGPT 웹과 Gemini · OAuth 연결</h3>
+<p>ChatGPT 웹의 <b>Plugins</b> 또는 Gemini 웹의 <b>Connected Apps</b>에서 서버 주소를 등록하세요. 인증 화면에서 개인 로그인 키를 입력하세요.</p>
+<p>Gemini는 웹에서 연결한 뒤 앱에서 @로 선택하세요. ChatGPT는 맞춤 MCP 직접 연결을 웹에서만 지원합니다.</p>
+<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/remote.md#oauth">계정 요건과 모바일 제한 확인 ↗</a>
+<h3>Claude · 웹에서 등록하고 앱에서 사용하세요</h3>
 <ol><li>웹에서 <b>Connectors → + Add → Add custom connector</b>를 열고 서버 주소를 붙여 넣으세요.</li>
 <li><b>API key</b>에 토큰만 입력하고 <b>Send as → Authorization: Bearer</b>를 선택한 뒤 Add를 누르세요.</li>
 <li>같은 계정의 iPhone·Android 앱에서 <b>＋ → Connectors</b>로 도구를 켜고 위의 ‘연결 확인’을 선택하세요.</li></ol>
 <a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/remote.md#mobile">인증 방법과 앱별 지원 범위 ↗</a></div>
 <div class="prompt"><div class="row"><strong>MCP 서버 주소</strong><button type="button" data-copy="mcp-url">주소 복사</button></div>
 <p id="mcp-url" style="overflow-wrap:anywhere">https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp</p><span role="status"></span>
-<p>운영자가 발급한 토큰이 필요합니다. 토큰은 인증 칸에만 입력하세요. 도구 입력은 AWS 서버로 전송됩니다.</p>
-<p>ChatGPT는 맞춤 MCP 연결이 웹 전용입니다. Gemini의 고정 토큰 지원은 확인되지 않았습니다. 토큰이 없다면 ‘설치 없이 시작’을 선택하세요.</p></div>
+<p>개인 로그인 키와 Claude 토큰은 다릅니다. 각각 인증 칸에만 입력하세요. 도구 입력은 AWS 서버로 전송됩니다.</p>
+<p>ChatGPT와 Gemini는 서버 측 인증 절차만 검증했습니다. 접속 권한이 없다면 ‘설치 없이 시작’을 선택하세요.</p></div>
 </div>
 <div class="client-panel" id="panel-claude">
 <div><h3>Claude Desktop에서 Cowork를 선택하세요</h3><p>빈 작업 폴더를 연결하고 아래 요청문을 보내세요. 클라우드에서만 실행된다면 같은 앱의 <b>Code</b>에서 내 컴퓨터의 작업 폴더를 선택하세요. 변경 내용을 확인하고 승인한 뒤 앱을 완전히 종료하고 다시 여세요.</p><p><b>모바일</b> · 원격 연결은 위의 ‘휴대폰에서 MCP 사용’을 선택하세요. 로컬 도구는 컴퓨터의 Claude Desktop이 열려 있어야 합니다. 보이지 않으면 파일로 시작하세요.</p>
@@ -190,7 +194,7 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 <p id="text-chatgpt"><!--PROMPT:chatgpt--></p><span role="status"></span></div>
 </div>
 <div class="client-panel" id="panel-gemini">
-<div><h3>Gemini에서는 결과 파일부터 열어 보세요</h3><p><a href="results.csv" download>results.csv</a>를 내려받아 Mac 앱의 <b>Task</b> 또는 파일 첨부가 가능한 대화에 넣으세요. </p><p><b>모바일</b> · 지원 계정에서는 웹에서 등록한 맞춤 앱을 사용할 수 있습니다. 이 서버의 Bearer 인증과 호환되는지는 확인되지 않았습니다.</p>
+<div><h3>Gemini에서는 결과 파일부터 열어 보세요</h3><p><a href="results.csv" download>results.csv</a>를 내려받아 Mac 앱의 <b>Task</b> 또는 파일 첨부가 가능한 대화에 넣으세요. </p><p><b>모바일</b> · 지원 계정에서는 웹에서 등록한 맞춤 앱을 사용할 수 있습니다. 개인 로그인 키가 있다면 위의 ‘휴대폰에서 MCP 사용’을 선택하세요.</p>
 <a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#gemini">Gemini 상세 안내 ↗</a></div>
 <div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-gemini">복사하기</button></div>
 <p id="text-gemini"><!--PROMPT:gemini--></p><span role="status"></span></div>

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "law-semantic-diff",
+  "version": "0.1.0",
+  "description": "한국 법령 저장본에서 조문과 인용 관계를 조회하고 가상 규칙의 판정 변화를 비교합니다."
+}

@@ -14,6 +14,8 @@
 
 MCP는 AI가 법령 조회·검증 도구를 불러 쓰게 하는 연결 방식입니다.
 
+**ChatGPT 웹·Gemini**에서는 [개인 로그인 키로 OAuth 연결](docs/remote.md#oauth)을 설정하세요. ChatGPT의 맞춤 MCP 직접 연결은 웹 전용입니다.
+
 **Claude 모바일에서 법령을 조회하려면** 운영자가 발급한 토큰으로 [원격 MCP를 등록](docs/remote.md#mobile)하세요. 웹에서 한 번 등록하면 같은 계정의 iPhone·Android 앱에서 사용할 수 있습니다. 개인 컴퓨터를 켜 둘 필요가 없습니다.
 
 **컴퓨터에서 직접 실행하려면** [로컬 설치 방법](docs/clients.md#setup)에 따라 Claude Desktop, Claude Code 또는 Codex에 등록하면 앱이 서버를 직접 실행합니다. 기본 연결 방식(STDIO)에서는 외부 포트를 열 필요가 없습니다.
@@ -24,7 +26,7 @@ MCP는 AI가 법령 조회·검증 도구를 불러 쓰게 하는 연결 방식�
 |---|---|---|
 | Claude | [Cowork](docs/clients.md#desktop)에서 요청하고 로컬 실행이 필요하면 Code로 전환 | [웹에서 등록한 원격 커넥터 사용](docs/clients.md#claude-mobile) |
 | ChatGPT | [Work 또는 Codex](docs/clients.md#chatgpt)에서 로컬 작업 폴더 선택 | [Work](docs/clients.md#chatgpt-mobile)에서 파일 분석 또는 Remote로 기존 Codex 작업 열기 |
-| Gemini | [Mac의 Task](docs/clients.md#gemini)에서 결과 파일 분석 | [모바일 앱](docs/clients.md#gemini-mobile)에서 파일 첨부 (이 서버의 인증 호환성 미확인) |
+| Gemini | [Mac의 Task](docs/clients.md#gemini)에서 결과 파일 분석 | [모바일 앱](docs/clients.md#gemini-mobile)에서 웹에서 연결한 앱 선택 또는 파일 첨부 |
 
 **휴대폰만 있거나 설치 없이 시작하려면** [results.csv 내려받기](https://serithemage.github.io/law-semantic-diff/results.csv) → 새 대화의 ＋ 또는 클립 → 파일 첨부 → 첫 번째 요청문을 사용하세요. 파일만으로는 새 조문을 조회하거나 검증기를 실행할 수 없습니다. 한국에서 Gemini를 사용할 때도 이 방법을 권합니다.
 

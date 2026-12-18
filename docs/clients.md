@@ -2,6 +2,8 @@
 
 **코드를 몰라도 먼저 아래 요청문을 복사해 보세요.** 앱에서 작업을 맡기는 기능의 이름은 제품마다 다릅니다. 화면에는 **Claude Cowork**, **ChatGPT Work 또는 Codex**, **Gemini Task**로 표시됩니다. 앱에 따라 할 수 있는 일이 다릅니다.
 
+[ChatGPT 웹과 Gemini 원격 연결](remote.md#oauth)에는 운영자가 발급한 개인 로그인 키가 필요합니다.
+
 MCP는 대화 중 AI가 이 프로젝트의 법령 조회기나 검증기를 불러 쓰도록 연결하는 방식입니다. **공개 실험 결과에 질문할 때는 설치할 필요가 없습니다.**
 
 **운영자에게 토큰을 받은 분**은 [Claude 원격 연결](remote.md#mobile)을 사용하세요. 원격 도구의 입력은 AWS 서버에 전달됩니다.
@@ -104,7 +106,7 @@ Law Semantic Diff의 실험 결과를 Gemini에서 사용하고 싶어.
 <a id="gemini-mobile"></a>
 ### Gemini 모바일 · iPhone과 Android
 
-Gemini는 지원 계정으로 웹에서 맞춤 앱을 등록한 뒤 모바일 앱에서 **@**로 선택할 수 있습니다. 이 서버의 고정 Bearer 토큰을 Gemini에 등록할 수 있는지는 확인되지 않았습니다. [파일 첨부](#file)를 권합니다.
+Gemini는 지원 계정으로 웹에서 맞춤 앱을 등록한 뒤 모바일 앱에서 **@**로 선택할 수 있습니다. [OAuth 연결 절차](remote.md#oauth)를 따르세요. 지원 계정이 없으면 [파일 첨부](#file)를 사용하세요.
 
 [Gemini Mac 앱에서 작업 요청](https://support.google.com/gemini/answer/17208717?hl=en) · [Gemini 맞춤 앱 지원 조건](https://support.google.com/gemini/answer/17209137?hl=en)
 
