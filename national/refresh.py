@@ -16,7 +16,7 @@ from pathlib import Path
 from .build import build
 from .check import check
 from .collect import inventory
-from .edition import PINNED, download, storage
+from .edition import PINNED, download
 from .portable import checksum
 from .sync import save, sync
 
@@ -121,8 +121,7 @@ def stage(client, bucket, path, laws, work, checked=None):
             as_of=checked.astimezone(KST).date().isoformat(),
             checked_at=checked.isoformat(),
         )
-    with packed.open("rb") as src:
-        client.put_object(Bucket=bucket, Key=f"editions/{sha}.sqlite.gz", Body=src)
+    client.upload_file(str(packed), bucket, f"editions/{sha}.sqlite.gz")
     client.put_object(Bucket=bucket, Key=f"inventories/{index}.json", Body=data)
     restore(client, bucket, manifest, work / "roundtrip.sqlite")
     return manifest
@@ -169,7 +168,18 @@ def main():
     )
     parser.add_argument("--version-id")
     args = parser.parse_args()
-    client = storage()
+    # Bulk transfers must not inherit the short timeouts of Lambda requests.
+    import boto3
+    from botocore.config import Config
+
+    client = boto3.client(
+        "s3",
+        config=Config(
+            connect_timeout=30,
+            read_timeout=120,
+            retries={"mode": "standard", "total_max_attempts": 4},
+        ),
+    )
     bucket = os.environ["LAW_EDITION_BUCKET"]
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)

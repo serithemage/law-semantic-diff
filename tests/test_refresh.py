@@ -21,6 +21,9 @@ class Objects:
     def get_object(self, Bucket, Key):
         return {"Body": io.BytesIO(self.rows[Key]), "ETag": str(len(self.rows[Key]))}
 
+    def upload_file(self, filename, bucket, key):
+        self.rows[key] = Path(filename).read_bytes()
+
     def put_object(self, Bucket, Key, Body, **kwargs):
         if (
             Key == "current.json"
