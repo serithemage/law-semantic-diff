@@ -62,26 +62,47 @@ def download(client, bucket, manifest, destination):
         temp.unlink(missing_ok=True)
 
 
-def select(database, folder=Path("/tmp")):
+def catalog():
     bucket = os.getenv("LAW_EDITION_BUCKET")
     if not bucket:
+        return {PINNED["as_of"]: PINNED}
+    response = storage().get_object(Bucket=bucket, Key="current.json")
+    current = json.loads(response["Body"].read())
+    return {
+        **current.get("history", {}),
+        current["as_of"]: {k: v for k, v in current.items() if k != "history"},
+    }
+
+
+def materialize(database, manifests, folder=Path("/tmp")):
+    """Only use exact snapshots. Never substitute a fallback for historical queries."""
+    folder = folder / "lawdiff-editions"
+    folder.mkdir(exist_ok=True, mode=0o700)
+    paths = []
+    for manifest in manifests:
+        if manifest["version"] == PINNED["version"]:
+            paths.append(database)
+            continue
+        sha = manifest["sha256"]
+        if not re.fullmatch("[0-9a-f]{64}", sha):
+            raise ValueError("Invalid service digest")
+        paths.append(folder / f"law-{sha}.sqlite")
+    # Lambda processes one invocation per sandbox. Keep both requested files.
+    for old in folder.glob("law-*.sqlite"):
+        if old not in paths and re.fullmatch(r"law-[0-9a-f]{64}\.sqlite", old.name):
+            old.unlink(missing_ok=True)
+    for manifest, path in zip(manifests, paths, strict=True):
+        if path != database and not path.is_file():
+            download(storage(), os.environ["LAW_EDITION_BUCKET"], manifest, path)
+    return paths
+
+
+def select(database, folder=Path("/tmp")):
+    if not os.getenv("LAW_EDITION_BUCKET"):
         return database, describe(PINNED)
     try:
-        client = storage()
-        response = client.get_object(Bucket=bucket, Key="current.json")
-        manifest = json.loads(response["Body"].read())
-        meta = describe(manifest)
-        if manifest["version"] == PINNED["version"]:
-            return database, meta
-        if not re.fullmatch("[0-9a-f]{64}", manifest["sha256"]):
-            raise ValueError("Invalid service digest")
-        path = folder / f"law-{manifest['sha256']}.sqlite"
-        if not path.is_file():
-            download(client, bucket, manifest, path)
-            for old in folder.glob("law-*.sqlite"):
-                if old != path and re.fullmatch(r"law-[0-9a-f]{64}\.sqlite", old.name):
-                    old.unlink(missing_ok=True)
-        return path, meta
+        manifest = next(reversed(catalog().values()))
+        return materialize(database, [manifest], folder)[0], describe(manifest)
     except Exception as exc:  # noqa: BLE001 - keep the verified research fallback available
         logging.getLogger(__name__).error(
             "Service edition unavailable: %s", type(exc).__name__

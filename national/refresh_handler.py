@@ -19,6 +19,6 @@ def handler(event, context):
         with tempfile.TemporaryDirectory() as directory:
             manifest = refresh(client, bucket, Path(directory))
         print("Verified", manifest["version"], manifest["checked_at"])
-        return manifest
+        return {k: v for k, v in manifest.items() if k != "history"}
     finally:
         os.environ.pop("LAW_OC", None)

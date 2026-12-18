@@ -42,7 +42,7 @@ const logGroup = new logs.LogGroup(runtime, "Logs", {
 const fn = new lambda.DockerImageFunction(runtime, "Mcp", {
   functionName: name, logGroup,
   code: lambda.DockerImageCode.fromEcr(images, { tagOrDigest: "live" }),
-  memorySize: 1024, timeout: cdk.Duration.seconds(20),
+  memorySize: 1024, timeout: cdk.Duration.seconds(40),
   // Keep the previous verified database until its replacement passes SHA-256.
   ephemeralStorageSize: cdk.Size.mebibytes(1024),
   reservedConcurrentExecutions: 3,
@@ -114,6 +114,6 @@ const editions = new s3.Bucket(runtime, "LawEditions", {
 fn.addEnvironment("LAW_EDITION_BUCKET", editions.bucketName);
 fn.addToRolePolicy(new iam.PolicyStatement({
   actions: ["s3:GetObject"],
-  resources: ["current.json", "editions/*.sqlite.gz"].map(key => editions.arnForObjects(key)),
+  resources: ["current.json", "editions/*.sqlite.gz", "inventories/*.json"].map(key => editions.arnForObjects(key)),
 }));
 new cdk.CfnOutput(runtime, "LawEditionBucket", { value: editions.bucketName });

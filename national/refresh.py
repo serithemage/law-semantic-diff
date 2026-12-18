@@ -36,6 +36,8 @@ def validate_inventory(laws):
         ):
             raise ValueError("Invalid law record")
         datetime.strptime(row["시행일자"], "%Y%m%d")
+        if row.get("공포일자"):
+            datetime.strptime(row["공포일자"], "%Y%m%d")
 
 
 def verify(path, laws):
@@ -141,6 +143,14 @@ def restore(client, bucket, manifest, path):
     verify(path, laws)
 
 
+def remember(current, updated):
+    """Preserve one verified snapshot per collection date, including rollbacks."""
+    history = dict(current.get("history", {}))
+    history[current["as_of"]] = {k: v for k, v in current.items() if k != "history"}
+    history.pop(updated["as_of"], None)
+    return updated | {"history": history}
+
+
 def refresh(client, bucket, work):
     current, etag = read(client, bucket, "current.json")
     old = load_inventory(client, bucket, current)
@@ -156,6 +166,7 @@ def refresh(client, bucket, work):
         if inventory() != laws:
             raise ValueError("Inventory changed during rebuild")
         updated = stage(client, bucket, path, laws, work, checked)
+    updated = remember(current, updated)
     activate(client, bucket, updated, etag)
     return updated
 
@@ -200,13 +211,15 @@ def main():
             if args.action == "rollback":
                 if not args.version_id:
                     parser.error("rollback requires --version-id for current.json")
+                current = result
                 result, _ = read(
                     client, bucket, "current.json", VersionId=args.version_id
                 )
             restore(client, bucket, result, work / "restored.sqlite")
             if args.action == "rollback":
+                result = remember(current, result)
                 activate(client, bucket, result, etag)
-        print(encode(result).decode())
+        print(encode({k: v for k, v in result.items() if k != "history"}).decode())
 
 
 if __name__ == "__main__":
