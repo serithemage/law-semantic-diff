@@ -37,15 +37,30 @@ async def check_transport(transport):
             return result.structuredContent
 
         article = await call("article_text", law="공직선거법", number="15")
-        if "18세 이상의 국민" not in article["body"]:
+        if (
+            not article["edition"]["version"]
+            or not article["effective"]
+            or not article["url"]
+        ):
+            raise ValueError("missing edition metadata")
+        if (
+            article["edition"]["version"] == "data-2026-12-13"
+            and "18세 이상의 국민" not in article["body"]
+        ):
             raise ValueError("article text mismatch")
         graph = await call(
             "trace_references", law="공직선거법", number="15", reverse=True
         )
-        if not any(p[-1]["id"] == "001723:9" for p in graph["paths"]):
+        if graph["edition"]["version"] == "data-2026-12-13" and not any(
+            p[-1]["id"] == "001723:9" for p in graph["paths"]
+        ):
             raise ValueError("missing referendum link")
         result = await call("experiment_results")
-        if result["candidates"] != 33 or result["counts"]["changed"] != 6:
+        if (
+            result["edition"]["version"] != "data-2026-12-13"
+            or result["candidates"] != 33
+            or result["counts"]["changed"] != 6
+        ):
             raise ValueError("unexpected experiment")
         spec = {
             "domain": {"age": [0, 120]},

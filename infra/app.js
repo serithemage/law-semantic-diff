@@ -100,3 +100,18 @@ new logs.SubscriptionFilter(runtime, "ArchiveAllMcpLogs", {
   destination: new destinations.FirehoseDestination(delivery),
 });
 new cdk.CfnOutput(runtime, "McpLogBucket", { value: archive.bucketName });
+
+// Keep service editions independent of both research releases and log expiry.
+const editions = new s3.Bucket(runtime, "LawEditions", {
+  blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+  encryption: s3.BucketEncryption.S3_MANAGED,
+  enforceSSL: true,
+  versioned: true,
+  removalPolicy: cdk.RemovalPolicy.RETAIN,
+});
+fn.addEnvironment("LAW_EDITION_BUCKET", editions.bucketName);
+fn.addToRolePolicy(new iam.PolicyStatement({
+  actions: ["s3:GetObject"],
+  resources: ["current.json", "editions/*.sqlite.gz"].map(key => editions.arnForObjects(key)),
+}));
+new cdk.CfnOutput(runtime, "LawEditionBucket", { value: editions.bucketName });

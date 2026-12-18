@@ -4,7 +4,7 @@ import argparse
 import json
 import shutil
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
@@ -12,6 +12,7 @@ from mcp.types import ToolAnnotations
 
 from lawdiff import compare, unique_keys
 from lawdiff.io import read
+from national.edition import PINNED, describe, select
 from national.impact import article
 from national.query import lookup, trace
 
@@ -52,22 +53,29 @@ def create_server(database, port=8000):
         port=port,
         stateless_http=True,
         json_response=True,
-        instructions="Use these tools to explore a frozen Korean statute snapshot and hypothetical rules. State assumptions and distinguish candidate links from proven legal effects.",
+        instructions="Report the statute edition and any freshness warning. Experiments always use the frozen research edition. State assumptions and distinguish candidate links from proven legal effects.",
     )
-    uri = database.resolve().as_uri() + "?mode=ro"
+
+    @contextmanager
+    def opened():
+        path, edition = select(database)
+        with closing(
+            sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+        ) as db:
+            yield db, edition
 
     @server.tool(annotations=READ_ONLY)
     def article_text(law: str, number: str, offset: int = 0) -> dict[str, object]:
         """Read up to 4000 characters of a Korean article from the snapshot. Use 공직선거법 and 15, or an ID and 24의3."""
         if offset < 0:
             raise ValueError("offset must be nonnegative")
-        with closing(sqlite3.connect(uri, uri=True)) as db:
+        with opened() as (db, edition):
             row = article(db, lookup(db, law, number))
         body = row["body"]
         row["body"] = body[offset : offset + 4000]
         row["next_offset"] = offset + 4000 if offset + 4000 < len(body) else None
         row["url"] = "https://www.law.go.kr/lsInfoP.do?lsiSeq=" + row["mst"]
-        return row
+        return row | {"edition": edition}
 
     @server.tool(annotations=READ_ONLY)
     def trace_references(
@@ -81,9 +89,16 @@ def create_server(database, port=8000):
         """Find Korean citation paths, not legal conclusions. reverse=true finds potential downstream effects. Depth 1–3, limit 1–25."""
         if not 1 <= depth <= 3 or not 1 <= limit <= 25:
             raise ValueError("depth 1..3 and limit 1..25 required")
-        with closing(sqlite3.connect(uri, uri=True)) as db:
+        with opened() as (db, edition):
             key = lookup(db, law, number)
+            name, mst, effective = db.execute(
+                "select name,mst,effective from law where id=?", (key.split(":")[0],)
+            ).fetchone()
             return {
+                "edition": edition,
+                "law": name,
+                "effective": effective,
+                "url": f"https://www.law.go.kr/lsInfoP.do?lsiSeq={mst}",
                 "start": key,
                 "reverse": reverse,
                 **trace(db, key, reverse, depth, inferred, limit),
@@ -94,6 +109,7 @@ def create_server(database, port=8000):
         """Summarize the saved hypothetical 18-to-17 election-age trial, excluding the root from candidate counts."""
         report = read(ROOT / "impact/results.json")
         return {k: report[k] for k in ("proposal", "counts", "candidates", "depth")} | {
+            "edition": describe(PINNED),
             "findings": [
                 {
                     k: row[k]
@@ -109,7 +125,7 @@ def create_server(database, port=8000):
                 }
                 for key, row in report["results"].items()
                 if key != report["root"] and row["status"] in ("changed", "review")
-            ]
+            ],
         }
 
     @server.tool(annotations=READ_ONLY)
