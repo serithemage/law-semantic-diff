@@ -25,10 +25,28 @@ def request(auth):
     )
 
 
-with patch("national.lambda_handler.expected_token", return_value="test"):
+with (
+    patch.dict("os.environ", LAW_EDITION_BUCKET=""),
+    patch("national.lambda_handler.expected_token", return_value="test"),
+):
     assert request("")["statusCode"] == 401
     assert request("Bearer wrong")["statusCode"] == 401
     for _ in range(2):
         response = request("Bearer test")
         assert response["statusCode"] == 200, response
         assert len(json.loads(response["body"])["result"]["tools"]) == 4
+
+with (
+    patch.dict("os.environ", LAW_EDITION_BUCKET="test"),
+    patch("national.lambda_handler.expected_token", return_value="test"),
+):
+    tools = json.loads(request("Bearer test")["body"])["result"]["tools"]
+    assert {t["name"] for t in tools} == {
+        "article_text",
+        "trace_references",
+        "compare_spec",
+        "experiment_results",
+        "list_editions",
+        "compare_editions",
+    }
+    assert all(t["annotations"]["readOnlyHint"] for t in tools)

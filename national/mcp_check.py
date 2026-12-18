@@ -24,10 +24,18 @@ async def check_transport(transport):
     async with transport as streams, ClientSession(*streams[:2]) as session:
         await session.initialize()
         tools = (await session.list_tools()).tools
-        if len(tools) != 4 or any(
+        actual = {t.name for t in tools}
+        core = {
+            "compare_spec",
+            "experiment_results",
+            "trace_references",
+            "article_text",
+        }
+        remote = core | {"list_editions", "compare_editions"}
+        if actual not in (core, remote) or any(
             not t.annotations or not t.annotations.readOnlyHint for t in tools
         ):
-            raise ValueError("expected four read-only tools")
+            raise ValueError("unexpected read-only tool list")
 
         async def call(name, **args):
             result = await session.call_tool(name, args)
@@ -70,6 +78,18 @@ async def check_transport(transport):
         delta = await call("compare_spec", spec_json=json.dumps(spec))
         if delta["gained"] != {"age": 17} or delta["lost"] is not None:
             raise ValueError("unexpected witness")
+        if actual == remote:
+            editions = (await call("list_editions"))["editions"]
+            if len(editions) > 1:
+                first, last = editions[0]["as_of"], editions[-1]["as_of"]
+                report = await call(
+                    "compare_editions", law="001725", before=first, after=last, limit=1
+                )
+                if (
+                    report["before"]["edition"] != editions[0]
+                    or report["after"]["edition"] != editions[-1]
+                ):
+                    raise ValueError("edition mismatch")
         invalid = await session.call_tool(
             "trace_references", {"law": "공직선거법", "number": "15", "depth": 4}
         )

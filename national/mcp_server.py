@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import shutil
 import sqlite3
 from contextlib import closing, contextmanager
@@ -12,7 +13,8 @@ from mcp.types import ToolAnnotations
 
 from lawdiff import compare, unique_keys
 from lawdiff.io import read
-from national.edition import PINNED, describe, select
+from national.changes import archived, available
+from national.edition import PINNED, catalog, describe, materialize, select
 from national.impact import article
 from national.query import lookup, trace
 
@@ -57,19 +59,30 @@ def create_server(database, port=8000):
     )
 
     @contextmanager
-    def opened():
-        path, edition = select(database)
+    def opened(as_of=""):
+        if as_of:
+            manifest = catalog().get(as_of)
+            if not manifest:
+                raise ValueError(
+                    "저장되지 않은 판본입니다. 사용 가능한 기준일을 확인하세요."
+                )
+            path = materialize(database, [manifest])[0]
+            edition = describe(manifest)
+        else:
+            path, edition = select(database)
         with closing(
             sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
         ) as db:
             yield db, edition
 
     @server.tool(annotations=READ_ONLY)
-    def article_text(law: str, number: str, offset: int = 0) -> dict[str, object]:
-        """Read up to 4000 characters of a Korean article from the snapshot. Use 공직선거법 and 15, or an ID and 24의3."""
+    def article_text(
+        law: str, number: str, offset: int = 0, as_of: str = ""
+    ) -> dict[str, object]:
+        """Read up to 4000 characters of a Korean article from the snapshot. Optional as_of selects an exact stored YYYY-MM-DD edition. Use 공직선거법 and 15, or an ID and 24의3."""
         if offset < 0:
             raise ValueError("offset must be nonnegative")
-        with opened() as (db, edition):
+        with opened(as_of) as (db, edition):
             row = article(db, lookup(db, law, number))
         body = row["body"]
         row["body"] = body[offset : offset + 4000]
@@ -134,6 +147,39 @@ def create_server(database, port=8000):
         if len(spec_json) > 8000 or spec_json.count("[") + spec_json.count("{") > 100:
             raise ValueError("specification too large")
         return compare(json.loads(spec_json, object_pairs_hook=unique_keys))
+
+    if os.getenv("LAW_EDITION_BUCKET"):
+
+        @server.tool(annotations=READ_ONLY)
+        def list_editions() -> dict[str, object]:
+            """List exact dates and IDs of archived Korean statute snapshots available for comparison."""
+            return available()
+
+        @server.tool(annotations=READ_ONLY)
+        def compare_editions(
+            law: str,
+            before: str,
+            after: str,
+            number: str = "",
+            depth: int = 1,
+            reverse: bool = False,
+            inferred: bool = False,
+            offset: int = 0,
+            limit: int = 10,
+        ) -> dict[str, object]:
+            """Compare a Korean law by name or ID across two exact dates from list_editions (YYYY-MM-DD). Include lost and gained citation paths. Specify number for depth 2. Set reverse for incoming citations, inferred to include inferred links. Follow next_offset. Changes do not establish legal impact."""
+            return archived(
+                database,
+                law,
+                before,
+                after,
+                number=number,
+                depth=depth,
+                reverse=reverse,
+                inferred=inferred,
+                offset=offset,
+                limit=limit,
+            )
 
     return server
 
