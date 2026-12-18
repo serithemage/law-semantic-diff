@@ -41,6 +41,10 @@ def fingerprint(value):
 def source_hash(test):
     require(isinstance(test, dict), "case must be a JSON object")
     name = test.get("case")
+    if name == "amendment":
+        from .evaluation import evidence
+
+        return evidence(test)
     if name == "impact":
         require(
             set(test) == {"case", "article", "status"}

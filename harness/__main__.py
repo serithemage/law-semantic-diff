@@ -24,6 +24,7 @@ def main():
     check = commands.add_parser("check")
     check.add_argument("--impact", type=Path)
     check.add_argument("--online", action="store_true")
+    check.add_argument("--amendments", type=Path, action="append", default=[])
     args = parser.parse_args()
     if args.command == "draft":
         issue = (
@@ -39,7 +40,7 @@ def main():
         print(dest)
         return 0
     else:
-        result = run(args.impact, online=args.online)
+        result = run(args.impact, online=args.online, amendments=args.amendments)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return int(bool(result.get("errors")))
 

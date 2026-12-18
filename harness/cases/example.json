@@ -1,0 +1,51 @@
+{
+  "id": "hypothetical-income-threshold",
+  "split": "development",
+  "hypothetical": true,
+  "domain": "복지",
+  "amendment": {
+    "law": "가상소득법",
+    "articles": ["2"],
+    "before": "2026-12-13",
+    "after": "2026-12-18",
+    "promulgated": "2026-12-01",
+    "effective": "2026-12-15",
+    "sources": []
+  },
+  "trace": {"depth": 2, "inferred": true},
+  "expectations": [
+    {
+      "reviewer": "hypothetical-reviewer-1",
+      "scope": ["900002:3", "900002:4", "900002:5", "900002:6"],
+      "affected": ["900002:3", "900002:5"],
+      "held": [],
+      "decisions": [
+        {"input": {"income": 45000000, "existing": 1, "day": 89}, "before": true, "after": true},
+        {"input": {"income": 45000000, "existing": 1, "day": 90}, "before": true, "after": false}
+      ]
+    }
+  ],
+  "context": {
+    "exceptions": ["가상지원법 제3조 단서: 부칙이 적용되는 동안 종전 소득 기준을 적용한다."],
+    "transitional": ["가상지원법 부칙: 기존 수급자는 시행 후 90일이 되기 전까지 종전 기준을 적용받는다."],
+    "assumptions": ["day는 시행일을 0으로 센 일수다.", "소득은 원 단위 정수로 본다."]
+  },
+  "spec": {
+    "domain": {"income": [0, 1000000000], "existing": [0, 1], "day": [-365, 365]},
+    "rules": {
+      "가상소득법.제2조.구": ["income", "<", 50000000],
+      "가상소득법.제2조.신": ["income", "<", 45000000],
+      "가상지원법.부칙": {"any": [
+        ["day", "<", 0],
+        {"all": [["existing", "==", 1], ["day", "<", 90]]}
+      ]},
+      "가상지원법.제3조": {
+        "base": {"ref": "가상소득법.제2조.신"},
+        "unless": {"ref": "가상지원법.부칙"},
+        "then": {"ref": "가상소득법.제2조.구"}
+      }
+    },
+    "before": {"ref": "가상소득법.제2조.구"},
+    "after": {"ref": "가상지원법.제3조"}
+  }
+}

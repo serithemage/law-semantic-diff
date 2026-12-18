@@ -12,6 +12,7 @@ from lawdiff import compile_spec, verify_versions
 from lawdiff.io import digest, read
 
 from . import oracle
+from .evaluation import audit, load, regress
 from .intake import HERE, IMPACT, approved_cases, require, source_hash
 
 
@@ -50,8 +51,12 @@ def boundaries(spec):
         yield dict(zip(values, point, strict=True))
 
 
-def run(impact_file=None, folder=HERE / "approved", online=False):
+def run(impact_file=None, folder=HERE / "approved", online=False, amendments=()):
     approved = dict(approved_cases(folder, online))
+    outputs = {}
+    for file in amendments:
+        outputs |= read(file)
+    unresolved = []
     baseline = read(HERE / "baseline.json")
     require(not baseline.keys() & approved.keys(), "case name collision")
     impact = read(impact_file or IMPACT / "results.json")
@@ -96,7 +101,17 @@ def run(impact_file=None, folder=HERE / "approved", online=False):
         }
     for key, test in (baseline | approved).items():
         source_hash(test)
-        if test["case"] == "impact":
+        if test["case"] == "amendment":
+            require(
+                key in approved or load()[test["id"]]["split"] == "development",
+                "evaluation cases need an approved counterexample",
+            )
+            expected, actual, current = regress(test, outputs)
+            if actual != expected:
+                (errors if current else unresolved).append(
+                    {"id": key, "expected": expected, "actual": actual}
+                )
+        elif test["case"] == "impact":
             actual = impact["results"][test["article"]]["status"]
             if actual != test["status"]:
                 errors.append({"id": key, "expected": test["status"], "actual": actual})
@@ -145,6 +160,9 @@ def run(impact_file=None, folder=HERE / "approved", online=False):
         "approved_cases": len(approved),
         "approval_rechecked": online and bool(approved),
         "impact_source": "replay" if impact_file else "saved",
+        "amendment_cases": audit(),
+        "amendments_replayed": sorted(outputs),
+        "amendments_awaiting_replay": unresolved,
         "age_model_scores": scores,
         "compound": checks,
         "errors": errors,
