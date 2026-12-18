@@ -40,9 +40,17 @@ def api(endpoint, **params):
 def inventory():
     rows = {}
     page = 1
+    expected = None
     while True:
         root = api("lawSearch", target="law", nw=3, display=100, page=page)
+        if not (root.findtext("totalCnt") or "").isdigit():
+            raise ValueError(
+                "Inventory unavailable. Check LAW_OC, registered IP and API status."
+            )
         total = int(root.findtext("totalCnt"))
+        if expected is not None and expected != total:
+            raise ValueError("inventory changed while paging")
+        expected = total
         if not root.findall("law"):
             raise ValueError("empty page")
         for law in root.findall("law"):
@@ -60,6 +68,8 @@ def inventory():
                     "소관부처명",
                 ]
             }
+            if row["법령ID"] in rows:
+                raise ValueError("duplicate law ID")
             rows[row["법령ID"]] = row
         if page * 100 >= total:
             break
