@@ -38,7 +38,21 @@ https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp
 
 토큰은 인증 칸에만 입력하세요. URL이나 대화에 넣지 마세요. 도구 입력은 AWS 서울 리전으로 전달됩니다. 개인정보나 비공개 사건 자료는 입력하지 마세요.
 
-배포 서버에서 MCP 클라이언트로 인증과 도구 4개를 확인했습니다. 휴대폰 절차는 [Claude 인증 설정](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)과 [모바일 안내](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)를 따릅니다. 실제 휴대폰 앱에서는 검증하지 않았습니다.
+배포 서버에서 MCP 클라이언트로 인증과 기존 도구 4개를 확인했습니다. 휴대폰 절차는 [Claude 인증 설정](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)과 [모바일 안내](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)를 따릅니다. 실제 휴대폰 앱에서는 검증하지 않았습니다.
+
+<a id="compare"></a>
+## 두 날짜의 법령 비교
+
+원격 서버에서 도구 6개가 보이는지 확인하세요. 기존 연결에서 새 도구가 보이지 않으면 도구 목록을 새로 고치세요. 로컬 연구판에는 비교용 S3 접근이 필요하지 않으며 기본 도구 4개만 표시됩니다.
+
+다음 요청을 새 대화에서 실행하세요.
+
+> list_editions로 보관 날짜를 확인하고 compare_editions로 2026-12-13과 2026-12-18의 전기사업법 제20조를 비교해 줘. 공포일과 시행일을 따로 적고, 문구 차이와 추가된 인용 경로를 원문 링크와 함께 보여 줘. 법적 효과는 단정하지 마.
+
+- 보관한 날짜만 선택할 수 있습니다. 조회일과 법령 시행일은 다릅니다.
+- `article_text`의 `as_of`에 같은 날짜를 넣으면 당시의 저장 본문을 확인할 수 있습니다. 긴 본문은 `next_offset`부터 이어서 읽으세요.
+- `compare_editions`에서 `reverse=true`는 해당 조문을 인용하는 경로를 찾습니다. 조문 번호를 지정하면 `depth=2`를 사용할 수 있습니다. 추론 경로는 `inferred=true`로 요청하세요.
+- [결과 해석과 한계](../national/EDITIONS.md#compare)를 확인하세요.
 
 ## 연결이 안 될 때
 

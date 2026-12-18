@@ -12,7 +12,7 @@ The role trusts only the immutable repository subject on main.
 It cannot read the SSM token or deploy CDK stacks.
 
 After deployment, run `uv run --locked --extra mcp python -m infra.smoke`.
-This checks anonymous rejection and exercises all four tools.
+This checks anonymous rejection and exercises the four core tools and both archive tools when available.
 
 ## Provision infrastructure
 
@@ -32,7 +32,7 @@ if one already exists. Create a random 256-bit SecureString at
 
 The function URL accepts public HTTPS requests. The handler verifies the
 token before processing MCP requests. Invalid requests still incur invocation
-costs. Three concurrent executions and a 20-second timeout limit resource use.
+costs. Three concurrent executions and a 40-second timeout limit resource use.
 Rotate the SecureString to revoke access. Cached values expire within 60 seconds.
 
 ## Approve and revoke individual users
