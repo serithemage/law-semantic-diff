@@ -52,3 +52,14 @@ fn.addToRolePolicy(new iam.PolicyStatement({
 }));
 const url = fn.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.NONE });
 new cdk.CfnOutput(runtime, "Endpoint", { value: url.url });
+
+// Ephemeral OAuth records are shared across concurrent Lambda environments.
+const sessions = new cdk.aws_dynamodb.Table(runtime, "OAuthSessions", {
+  partitionKey: { name: "id", type: cdk.aws_dynamodb.AttributeType.STRING },
+  billingMode: cdk.aws_dynamodb.BillingMode.PAY_PER_REQUEST,
+  timeToLiveAttribute: "expires",
+  removalPolicy: cdk.RemovalPolicy.DESTROY,
+});
+sessions.grant(fn, "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem");
+fn.addEnvironment("OAUTH_TABLE", sessions.tableName);
+new cdk.CfnOutput(runtime, "OAuthTable", { value: sessions.tableName });
