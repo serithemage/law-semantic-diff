@@ -14,7 +14,6 @@ from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 from .build import build
-from .check import check
 from .collect import inventory
 from .edition import PINNED, download
 from .portable import checksum
@@ -184,6 +183,8 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         if args.action == "bootstrap":
+            from .check import check
+
             path = Path("national.sqlite")
             with closing(
                 sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)

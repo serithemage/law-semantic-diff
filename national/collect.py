@@ -6,7 +6,9 @@ import os
 import subprocess
 import time
 import xml.etree.ElementTree as ET
+from http.client import HTTPException, HTTPSConnection
 from pathlib import Path
+from urllib.parse import urlencode
 
 PIN = "325ccb98a77793892148cff3916654fc328e0219"
 
@@ -15,6 +17,24 @@ def api(endpoint, **params):
     secret = os.environ["LAW_OC"].strip()
     if not secret:
         raise ValueError("missing LAW_OC")
+    if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        # The Lambda Python runtime need not include the curl executable.
+        query = urlencode({"OC": secret, "type": "XML", **params})
+        for attempt in range(3):
+            connection = HTTPSConnection("www.law.go.kr", timeout=45)
+            try:
+                connection.request("GET", f"/DRF/{endpoint}.do?{query}")
+                response = connection.getresponse()
+                if response.status == 200:
+                    return ET.fromstring(response.read())
+                if response.status < 500 and response.status != 429:
+                    raise ValueError(f"Law API HTTP {response.status}")
+            except (HTTPException, OSError):
+                pass
+            finally:
+                connection.close()
+            time.sleep(2**attempt)
+        raise OSError("Law API unavailable")
     cmd = [
         "curl",
         "-fsS",

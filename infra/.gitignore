@@ -1,3 +1,4 @@
 node_modules/
 cdk.out/
 /law-semantic-diff.zip
+/cdk.context.json

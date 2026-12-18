@@ -45,3 +45,19 @@ uv run --locked --extra mcp python -m infra.smoke
 ```
 
 복구 과정은 대상 판본을 다시 검증한 후 포인터만 변경한다. 원래 확인 시각을 유지한다. 자동 수집은 법제처 인증이 가능한 실행 환경과 실패 알림을 확인한 후 활성화한다.
+
+## AWS Lambda 일일 수집
+
+`infra/refresh.js`는 조회 서버와 분리된 수집 스택을 만든다. 초기 배포 시 규칙은 꺼져 있다. 고정 IP는 규칙이 꺼져 있어도 비용이 발생한다. 기존 조회용 이미지 배포는 수집 함수의 코드를 변경하지 않는다.
+
+1. 위에서 설정한 `LAW_EDITION_BUCKET`을 사용한다. 서울 리전 SSM의 `/lawdiff/refresh/oc`에 인증키를 SecureString으로 준비한다.
+2. `infra`에서 `npm ci`를 실행하고 아래 명령으로 배포한다. 출력의 `LawApiSourceIp`를 법제처에 추가한다. `AlertTopic`에 운영자 알림 수신처를 연결한다.
+
+   ```sh
+   npx cdk deploy -a 'node refresh.js' LawDiffRefresh --parameters EditionBucket="$LAW_EDITION_BUCKET"
+   ```
+
+3. 수동 점검 시 `lawdiff-refresh-egress`에 `{"action":"open"}`을 보내고 성공한 뒤 `lawdiff-refresh`를 실행한다. 함수 응답과 S3의 확인 시각을 대조한다. 성공 여부와 관계없이 종료 시 `lawdiff-refresh-egress`에 `{"action":"close"}`를 전달해 NAT 게이트웨이를 삭제한다.
+4. 정상 동작을 확인한 뒤 같은 배포 명령에 `-c scheduled=true`를 추가한다. 이후 수집 스택을 배포할 때도 이 옵션을 유지한다.
+
+한국 시간 02:50에 NAT 게이트웨이를 준비하고 03:00에 갱신을 시작한다. 매시 25분에 전용 게이트웨이가 남아 있으면 삭제한다. 15분 내에 갱신하지 못하면 마지막으로 게시한 판본을 유지한다. S3 트래픽은 게이트웨이 엔드포인트를 사용한다. CloudWatch에서 수집·네트워크 함수 오류를 확인하고, 30일 연속 운영 여부는 `current.json` 버전별 확인 시각으로 판단한다.
