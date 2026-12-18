@@ -51,6 +51,7 @@ https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp
 
 - 보관한 날짜만 선택할 수 있습니다. 조회일과 법령 시행일은 다릅니다.
 - `article_text`의 `as_of`에 같은 날짜를 넣으면 당시의 저장 본문을 확인할 수 있습니다. 긴 본문은 `next_offset`부터 이어서 읽으세요.
+- `article_text`의 `article_effective`는 조문별 시행일이고 `upcoming`은 아직 시행되지 않은 문구입니다. 수집한 근거가 없으면 `unknown`으로 표시합니다. 읽는 법과 한계는 [조문별 시행일과 시행 예정 조문](../national/EDITIONS.md#article-dates)에 있습니다.
 - `compare_editions`에서 `reverse=true`는 해당 조문을 인용하는 경로를 찾습니다. 조문 번호를 지정하면 `depth=2`를 사용할 수 있습니다. 추론 경로는 `inferred=true`로 요청하세요.
 - [결과 해석과 한계](../national/EDITIONS.md#compare)를 확인하세요.
 
