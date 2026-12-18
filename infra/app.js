@@ -1,0 +1,54 @@
+const cdk = require("aws-cdk-lib");
+const { aws_iam: iam, aws_ecr: ecr, aws_lambda: lambda, aws_logs: logs } = cdk;
+const app = new cdk.App();
+const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: "ap-northeast-2" };
+const base = new cdk.Stack(app, "LawDiffDelivery", { env });
+const name = "lawdiff-mcp";
+const repo = new ecr.Repository(base, "Images", {
+  repositoryName: name,
+  lifecycleRules: [{ maxImageCount: 5 }],
+});
+repo.grantPull(new iam.ServicePrincipal("lambda.amazonaws.com", {
+  conditions: { ArnLike: { "aws:SourceArn": base.formatArn({
+    service: "lambda", resource: "function", resourceName: name,
+    arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME,
+  }) } },
+}));
+const issuer = "token.actions.githubusercontent.com";
+const provider = new iam.CfnOIDCProvider(base, "GitHub", {
+  url: "https://" + issuer, clientIdList: ["sts.amazonaws.com"],
+});
+const role = new iam.Role(base, "Publish", {
+  assumedBy: new iam.FederatedPrincipal(provider.ref, {
+    StringEquals: {
+      [issuer + ":aud"]: "sts.amazonaws.com",
+      [issuer + ":sub"]: "repo:serithemage@3435720/law-semantic-diff@1494642222:ref:refs/heads/main",
+    },
+  }, "sts:AssumeRoleWithWebIdentity"),
+});
+repo.grantPullPush(role);
+role.addToPolicy(new iam.PolicyStatement({
+  actions: ["lambda:UpdateFunctionCode", "lambda:GetFunctionConfiguration"],
+  resources: [base.formatArn({ service: "lambda", resource: "function",
+    resourceName: name, arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME })],
+}));
+new cdk.CfnOutput(base, "Publisher", { value: role.roleArn });
+
+const runtime = new cdk.Stack(app, "LawDiffService", { env });
+const images = ecr.Repository.fromRepositoryName(runtime, "Images", name);
+const logGroup = new logs.LogGroup(runtime, "Logs", {
+  retention: logs.RetentionDays.ONE_WEEK,
+});
+const fn = new lambda.DockerImageFunction(runtime, "Mcp", {
+  functionName: name, logGroup,
+  code: lambda.DockerImageCode.fromEcr(images, { tagOrDigest: "live" }),
+  memorySize: 1024, timeout: cdk.Duration.seconds(20),
+  reservedConcurrentExecutions: 3,
+});
+fn.addToRolePolicy(new iam.PolicyStatement({
+  actions: ["ssm:GetParameter"],
+  resources: [runtime.formatArn({ service: "ssm", resource: "parameter",
+    resourceName: "lawdiff/mcp/token" })],
+}));
+const url = fn.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.NONE });
+new cdk.CfnOutput(runtime, "Endpoint", { value: url.url });
