@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!lawdiff/*.py
+!national/*.py
+!impact/results.json
+!national.sqlite
