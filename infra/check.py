@@ -11,7 +11,8 @@ def request(auth):
         {
             "version": "2.0",
             "requestContext": {
-                "http": {"path": "/mcp", "method": "POST", "sourceIp": "127.0.0.1"}
+                "domainName": "example.org",
+                "http": {"path": "/mcp", "method": "POST", "sourceIp": "127.0.0.1"},
             },
             "headers": {
                 "authorization": auth,

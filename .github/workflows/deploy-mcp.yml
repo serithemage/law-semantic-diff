@@ -26,6 +26,7 @@ jobs:
           uv run --locked python -m national.portable national.sqlite --download
           uv run --locked python -m national.check national.sqlite
           uv run --locked --extra mcp --extra mcp-lambda python -m infra.check
+          uv run --locked --extra mcp --extra mcp-lambda python -m infra.oauth_check
           uv export --locked --extra mcp --extra mcp-lambda --no-dev --no-emit-project > requirements.txt
       - run: docker build --platform linux/amd64 --provenance=false --sbom=false -f infra/Dockerfile -t lawdiff-mcp .
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
