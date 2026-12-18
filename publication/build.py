@@ -147,6 +147,20 @@ def build(out, explorer):
     if template.count("/*VOTES*/null") != 1:
         raise ValueError("missing voting example")
     template = template.replace("/*VOTES*/null", json.dumps(voting_examples()))
+    evidence = ["조문 | 판정 | 검토할 중간 조문 | 인용 경로 | 판정 근거"]
+    for row in items:
+        evidence.append(
+            " | ".join(
+                [
+                    row["article"],
+                    row["status"],
+                    row["review"],
+                    row["path"],
+                    row["reason"],
+                ]
+            )
+        )
+    template = template.replace("<!--EVIDENCE-->", escape("\n".join(evidence)))
     out.mkdir(exist_ok=False)
     (out / "index.html").write_text(
         template.replace("<!--ROWS-->", "\n".join(map(render, items)))

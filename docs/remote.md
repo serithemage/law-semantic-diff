@@ -9,10 +9,10 @@
 https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp
 ```
 
-1. **ChatGPT 웹**에서는 맞춤 MCP 추가 권한이 있는 계정으로 **Plugins → ＋ → Add custom MCP server**를 여세요. 주소를 입력하고 OAuth와 자동 클라이언트 등록(DCR)을 선택하세요. **Scan Tools**를 누르세요. [계정 및 권한 안내](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
-2. **Gemini**에서는 지원 계정의 웹 브라우저에서 **Settings → Connected Apps → Custom apps → Add a custom app**을 열고 주소를 입력하세요. **Next**를 누르세요. [Google 지원 요건](https://support.google.com/gemini/answer/17209137?hl=en)
-3. 사용하는 앱에서 인증 화면이 열리면 주소 표시줄의 호스트가 위 서버와 일치하는지 확인하세요. 직접 시작한 요청만 승인하세요. 로그인 키는 서버의 비밀번호 칸에만 입력하세요. 대화, URL, OAuth 클라이언트 보안 비밀 칸에 넣지 마세요.
-4. 새 대화에서 [확인 질문](clients.md#test)을 보내세요. 도구 입력이 AWS 서울 리전으로 전송되므로 개인정보나 비공개 자료를 입력하지 마세요.
+- **ChatGPT 웹**에서는 권한이 있는 계정으로 **Plugins → ＋ → Add custom MCP server**를 여세요. Connection에 서버 주소를 넣고 OAuth를 선택하세요. 등록 방식이 나오면 자동 등록(DCR)을 선택하세요. 경고를 검토하고 동의하면 **Create as a plugin**을 누르세요. 이전 화면은 **Settings → Apps → Create**에서 등록한 뒤 **Scan Tools**로 확인하세요. [계정 및 권한 안내](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+- **Gemini**에서는 지원 계정의 웹 브라우저에서 **Settings → Connected Apps → Custom apps → Add a custom app**을 열고 주소를 입력하세요. **Next**를 누르세요. [Google 지원 요건](https://support.google.com/gemini/answer/17209137?hl=en)
+1. 사용하는 앱에서 인증 화면이 열리면 주소 표시줄의 호스트가 위 서버와 일치하는지 확인하세요. 직접 시작한 요청만 승인하세요. 로그인 키는 서버의 비밀번호 칸에만 입력하세요. 대화, URL, OAuth 클라이언트 보안 비밀 칸에 넣지 마세요.
+2. 새 대화에서 [확인 질문](clients.md#test)을 보내세요. 도구 입력이 AWS 서울 리전으로 전송되므로 개인정보나 비공개 자료를 입력하지 마세요.
 
 ### 휴대폰에서 사용하기
 
@@ -39,6 +39,16 @@ https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp
 토큰은 인증 칸에만 입력하세요. URL이나 대화에 넣지 마세요. 도구 입력은 AWS 서울 리전으로 전달됩니다. 개인정보나 비공개 사건 자료는 입력하지 마세요.
 
 배포 서버에서 MCP 클라이언트로 인증과 도구 4개를 확인했습니다. 휴대폰 절차는 [Claude 인증 설정](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)과 [모바일 안내](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)를 따릅니다. 실제 휴대폰 앱에서는 검증하지 않았습니다.
+
+## 연결이 안 될 때
+
+| 증상 | 확인할 사항 |
+|---|---|
+| 등록 메뉴가 없음 | 웹에서 계정과 조직의 맞춤 앱 권한을 확인하세요. 휴대폰에서는 앱에 따라 등록할 수 없습니다. |
+| 인증이 실패함 | 주소 맨 끝의 `/mcp`를 확인하세요. ChatGPT와 Gemini에는 개인 로그인 키를, Claude의 API key에는 토큰 값만 사용하세요. |
+| 답변은 있지만 도구 호출 기록이 없음 | 새 대화에서 앱을 선택하고 [연결 확인 질문](clients.md#test)을 보내세요. 숫자만으로는 성공을 판단할 수 없습니다. |
+
+연결을 해제하려면 앱의 연결 목록에서 Law Semantic Diff를 선택해 연결을 끊으세요. 키가 노출됐다면 운영자에게 [접근 권한 폐기](../infra/README.md)를 요청하세요.
 
 ## 조직에서 별도 서버 운영하기
 

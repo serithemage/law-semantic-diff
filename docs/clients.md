@@ -1,6 +1,6 @@
 # 비개발자를 위한 앱별 시작 안내
 
-**코드를 몰라도 먼저 아래 요청문을 복사해 보세요.** 앱에서 작업을 맡기는 기능의 이름은 제품마다 다릅니다. 화면에는 **Claude Cowork**, **ChatGPT Work 또는 Codex**, **Gemini Task**로 표시됩니다. 앱에 따라 할 수 있는 일이 다릅니다.
+[질문과 조문 33건 함께 복사](https://serithemage.github.io/law-semantic-diff/#clients)를 선택하면 파일을 첨부하지 않아도 됩니다. 아래의 파일용 요청문은 CSV를 첨부한 뒤 사용하세요. 앱에서 작업을 맡기는 기능의 이름은 제품마다 다릅니다. 화면에는 **Claude Cowork**, **ChatGPT Work 또는 Codex**, **Gemini Task**로 표시됩니다. 앱에 따라 할 수 있는 일이 다릅니다.
 
 [ChatGPT 웹과 Gemini 원격 연결](remote.md#oauth)에는 운영자가 발급한 개인 로그인 키가 필요합니다.
 
@@ -27,8 +27,8 @@ MCP는 대화 중 AI가 이 프로젝트의 법령 조회기나 검증기를 불
 
 <!-- prompt:file -->
 ```text
-첨부한 results.csv만 근거로 33개 후보를 판정별로 집계해 줘.
-판정이 바뀐 6건 중 중간 조문 해석이 필요한 두 건을 찾아 이유를 쉽게 설명해 줘.
+첨부한 results.csv가 보이지 않으면 파일을 요청해 줘.
+파일을 읽을 수 있으면 status별 행 수를 세고, ‘판정 변화’ 중 review가 비어 있지 않은 행의 article, review, reason을 근거로 설명해 줘.
 ‘근거 부족’을 ‘영향 없음’으로 해석하지 말고, 실제 개정과 가상 실험을 구분해 줘.
 ```
 

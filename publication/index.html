@@ -60,15 +60,31 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 .uses dd{margin:5px 0 0;line-height:1.65}
 @media(max-width:770px){.uses{grid-template-columns:1fr;margin:18px 0}nav .links{gap:5px 16px}.uses dt{font-size:17px}}
 .methods .client-guide{display:block}
-.client-options{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}
-.client-options button,.prompt button{border:1px solid #9aaeb4;border-radius:7px;background:white;color:var(--ink);font-size:15px;padding:7px 14px}
-.client-options button[aria-pressed="true"],.prompt button{background:var(--sea);border-color:var(--sea);color:white}
-.client-panel{display:grid;grid-template-columns:1fr 1.1fr;gap:5%;align-items:start;margin-bottom:24px}
+.client-options{display:flex;gap:clamp(16px,4vw,44px);margin:18px 0 28px;border-bottom:1px solid #bdcfcc}
+.client-options button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 0;color:var(--gray);font-weight:600}
+.client-options button[aria-pressed=true]{color:var(--sea);border-color:currentColor}
+.client-options button:hover{color:var(--ink)}
+.client-panel{display:grid;grid-template-columns:1.2fr 1fr;gap:5%;align-items:start;margin-bottom:24px}
 .client-panel[hidden]{display:none}
-.prompt{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
-.prompt p{white-space:pre-wrap;margin:14px 0 0;overflow-wrap:anywhere;font-size:15px}
-.prompt [role=status]{color:var(--sea);font-size:14px}
-@media(max-width:770px){.client-panel{grid-template-columns:1fr;gap:20px}.client-options button,.prompt button{font-size:14px;padding:6px 10px}.prompt{padding:15px}}
+.client-panel>*{min-width:0}
+.client-panel h3{line-height:1.45;margin-bottom:12px}
+.client-panel summary{grid-template-columns:1fr auto;color:var(--sea);font-size:15px;padding:12px 0}
+.client-panel details[open],.client-panel summary:hover{background:transparent}
+.client-panel details[open] summary:after{content:"−"}
+.client-panel details{margin-bottom:12px}
+.prompt{background:white;border:1px solid var(--line);border-radius:10px;padding:22px;min-width:0}
+.prompt p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:12px 0}
+.prompt button{border:0;border-radius:6px;background:var(--sea);font-weight:650;color:white;padding:10px 16px}
+.prompt button:hover{background:#004938}
+.prompt [role=status]{display:block;color:var(--sea);font-size:14px}
+.prompt [role=status]:not(:empty){margin-top:10px}
+#text-data{font-size:16px}
+#evidence{max-height:230px;overflow:auto;white-space:pre-wrap;line-height:1.65;font-family:inherit;font-size:14px}
+.client-guide .sub{max-width:none;margin-bottom:0}
+.steps{counter-reset:step;padding:0;list-style:none}
+.steps li{position:relative;padding-left:38px;margin:0 0 15px}
+.steps li:before{counter-increment:step;content:counter(step);position:absolute;left:0;background:#d9eee7;color:#005843;width:26px;text-align:center;border-radius:50%;font-weight:700;font-size:14px;line-height:26px}
+@media(max-width:770px){.client-panel{grid-template-columns:1fr;gap:22px}.client-options{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin:14px 0 20px}.client-options button{font-size:15px;padding:9px 0}.prompt{padding:16px}.prompt button{width:100%}}
 </style>
 </head>
 <body>
@@ -79,7 +95,7 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 <div class="meta">Law Semantic Diff　·　프로젝트 취지</div>
 <h1 id="purpose-title">법이 바뀌면 누구의<br> 자격이 달라질까?</h1>
 <p class="intro">한 조문의 숫자를 고치면 그 조문을 인용한 다른 법률의 적용 대상도 달라질 수 있습니다. Law Semantic Diff는 입법 검토자가 <strong>예상하지 못한 영향을 개정 전에 발견</strong>할 수 있도록, 판정이 달라지는 구체적인 사례와 근거 조문을 찾습니다.</p>
-<div class="links"><a href="#principle">검증 원리 체험하기 ↓</a><a href="#results">조문별 결과 보기 ↓</a><a href="#clients">비개발자용 앱 설정 안내 ↓</a></div>
+<div class="links"><a href="#principle">검증 원리 체험하기 ↓</a><a href="#results">조문별 결과 보기 ↓</a><a href="#clients">AI에 질문하기 ↓</a></div>
 </div>
 <figure><p>가상 개정 실험　·　2026. 12. 13.</p>
 <strong>선거권 연령을 18세에서 17세로 낮추면?</strong>
@@ -156,56 +172,87 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 </section>
 <section id="clients" class="methods" aria-labelledby="clients-title">
 <div class="wrap client-guide">
-<h2 id="clients-title">비개발자를 위한 앱 설정 안내</h2>
-<p class="intro">개발 경험이 없다면 여기서 시작하세요. 아래에서 앱을 고르고 요청문을 복사해 대화창에 붙여 넣으세요.</p>
-<p>운영자에게 로그인 키나 토큰을 받았다면 <b>휴대폰에서 MCP 사용</b>을 선택하세요. Claude 웹에서 한 번 연결하면 컴퓨터를 꺼도 모바일 앱에서 법령을 조회할 수 있습니다.</p>
-<div class="client-options" role="group" aria-label="앱과 사용 방법 선택"><button aria-pressed="true" aria-controls="panel-file">설치 없이 시작</button><button aria-pressed="false" aria-controls="panel-remote">휴대폰에서 MCP 사용</button><button aria-pressed="false" aria-controls="panel-claude">Claude</button><button aria-pressed="false" aria-controls="panel-chatgpt">ChatGPT (Codex)</button><button aria-pressed="false" aria-controls="panel-gemini">Gemini</button><button aria-pressed="false" aria-controls="panel-test">연결 확인</button></div>
+<h2 id="clients-title">AI에 법령 실험 결과 물어보기</h2>
+<p class="intro">저장된 실험 결과는 바로 질문할 수 있습니다. 다른 조문을 조회하거나 새 규칙을 검증하려면 앱에 도구를 연결하세요.</p>
+<div class="client-options" role="group" aria-label="사용 방법">
+<button aria-pressed="true" aria-controls="panel-file">결과에 질문하기</button>
+<button aria-pressed="false" aria-controls="panel-remote">웹·모바일 연결</button>
+<button aria-pressed="false" aria-controls="panel-local">내 컴퓨터에 설치</button>
+<button aria-pressed="false" aria-controls="panel-test">연결 확인</button>
+</div>
 <div class="client-panel" id="panel-file">
-<div><h3>휴대폰만 있어도 됩니다</h3><p><a href="results.csv" download>실험 결과 파일 받기</a>를 누르고 새 대화의 ＋ 또는 클립에서 <b>results.csv</b>를 첨부하세요. 아래 요청문은 세 앱에서 모두 쓸 수 있습니다.</p><p>파일로는 공개 실험의 결과를 읽을 수 있습니다. 새 조문을 조회하거나 검증기를 실행하려면 도구 연결이 필요합니다.</p>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#file">설치 없이 시작 상세 안내 ↗</a></div>
-<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-file">복사하기</button></div>
-<p id="text-file"><!--PROMPT:file--></p><span role="status"></span></div>
+<div class="prompt">
+<h3>선거권을 17세로 낮추면 어떤 조문이 달라질까?</h3>
+<p id="text-data">공직선거법 제15조의 선거권 연령을 18세에서 17세로 낮춘 가상 실험이야.
+아래 표에서 판정별 건수를 세어 줘. ‘판정 변화’ 중 ‘검토할 중간 조문’이 적힌 행을 찾아 어떤 조문을 거쳐 영향을 받았는지 근거와 함께 설명해 줘.
+표에 없는 사실은 추측하지 말고 ‘근거 부족’을 ‘영향 없음’으로 해석하지 마.</p>
+<details><summary>함께 복사할 조문 33건 미리 보기</summary><pre id="evidence" tabindex="0"><!--EVIDENCE--></pre></details>
+<button type="button" data-copy="text-data">질문과 조문 33건 함께 복사</button><span role="status"></span>
 </div>
+<div><h3>파일 첨부 없이 질문하는 방법</h3>
+<ol class="steps"><li>‘질문과 조문 33건 함께 복사’를 누르세요.</li>
+<li>ChatGPT, Claude, Gemini 중 한 앱에서 새 대화를 여세요.</li>
+<li>붙여 넣은 내용에 질문과 표가 모두 있는지 확인하고 전송하세요.</li></ol>
+<details><summary>AI의 답과 실제 결과 대조하기</summary>
+<p>판정 변화 6건, 검토 필요 2건, 근거 부족 25건입니다. 공직선거법 제149조와 제154조는 모두 제38조를 거칩니다.</p><a href="#results">조문별 근거 보기</a></details>
+<details><summary>파일로 분석하려면</summary>
+<p><a href="results.csv" download>results.csv 내려받기</a>를 누르세요. 새 대화에서 ＋ 또는 클립을 눌러 파일을 첨부한 뒤에만 아래 요청문을 보내세요.</p>
+<div class="prompt"><strong>파일 첨부 후 보낼 질문</strong>
+<p id="text-file"><!--PROMPT:file--></p>
+<button type="button" data-copy="text-file">요청문 복사</button><span role="status"></span></div>
+<div class="prompt"><strong>Gemini에서 국민투표법 사례 살펴보기</strong>
+<p id="text-gemini"><!--PROMPT:gemini--></p>
+<button type="button" data-copy="text-gemini">요청문 복사</button><span role="status"></span></div></details>
+</div></div>
 <div class="client-panel" id="panel-remote">
-<div><h3>ChatGPT 웹과 Gemini · OAuth 연결</h3>
-<p>ChatGPT 웹의 <b>Plugins</b> 또는 Gemini 웹의 <b>Connected Apps</b>에서 서버 주소를 등록하세요. 인증 화면에서 개인 로그인 키를 입력하세요.</p>
-<p>Gemini는 웹에서 연결한 뒤 앱에서 @로 선택하세요. ChatGPT는 맞춤 MCP 직접 연결을 웹에서만 지원합니다.</p>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/remote.md#oauth">계정 요건과 모바일 제한 확인 ↗</a>
-<h3>Claude · 웹에서 등록하고 앱에서 사용하세요</h3>
-<ol><li>웹에서 <b>Connectors → + Add → Add custom connector</b>를 열고 서버 주소를 붙여 넣으세요.</li>
-<li><b>API key</b>에 토큰만 입력하고 <b>Send as → Authorization: Bearer</b>를 선택한 뒤 Add를 누르세요.</li>
-<li>같은 계정의 iPhone·Android 앱에서 <b>＋ → Connectors</b>로 도구를 켜고 위의 ‘연결 확인’을 선택하세요.</li></ol>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/remote.md#mobile">인증 방법과 앱별 지원 범위 ↗</a></div>
-<div class="prompt"><div class="row"><strong>MCP 서버 주소</strong><button type="button" data-copy="mcp-url">주소 복사</button></div>
-<p id="mcp-url" style="overflow-wrap:anywhere">https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp</p><span role="status"></span>
-<p>개인 로그인 키와 Claude 토큰은 다릅니다. 각각 인증 칸에만 입력하세요. 도구 입력은 AWS 서버로 전송됩니다.</p>
-<p>ChatGPT와 Gemini는 서버 측 인증 절차만 검증했습니다. 접속 권한이 없다면 ‘설치 없이 시작’을 선택하세요.</p></div>
+<div><h3>어떤 앱에 연결하시나요?</h3>
+<p>운영자가 발급한 개인 로그인 키 또는 Claude용 토큰을 준비하세요. 아래에서 앱을 선택해 웹에서 등록하세요.</p>
+<details><summary>ChatGPT · 웹 전용</summary>
+<ol class="steps"><li>맞춤 MCP 추가 권한이 있는 계정에서 <b>Plugins → ＋ → Add custom MCP server</b>를 여세요.</li>
+<li>이름에 Law Semantic Diff를 입력하고 서버 주소를 Connection에 붙여 넣으세요. OAuth를 선택하고 클라이언트 등록 방식이 나오면 자동 등록(DCR)을 선택하세요.</li>
+<li>경고를 검토한 뒤 동의하면 <b>Create as a plugin</b>을 누르세요. 인증 화면이 열리면 개인 로그인 키로 승인하세요. 도구 4개가 표시되는지 확인하세요.</li></ol>
+<p>이전 화면에서는 Settings → Apps → Create에서 등록하고 Scan Tools로 검사하세요.</p><a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">ChatGPT 권한과 메뉴 확인 ↗</a></details>
+<details><summary>Claude · 웹 등록 후 모바일 사용</summary>
+<ol class="steps"><li><b>Connectors → + Add → Add custom connector</b>를 여세요. Team·Enterprise에서는 조직 소유자가 먼저 등록합니다.</li>
+<li>서버 주소를 붙여 넣고 Continue를 누르세요. <b>API key</b>에 Claude 토큰만 넣으세요. Send as → Authorization: Bearer를 선택하면 접두사가 자동으로 붙습니다.</li>
+<li>Add를 누르세요. 같은 계정의 앱에서 새 대화를 열고 <b>＋ → Connectors</b>에서 Law Semantic Diff를 켜세요.</li></ol>
+<a href="https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp">Claude 인증 설정 ↗</a></details>
+<details><summary>Gemini · 웹 등록 후 모바일 사용</summary>
+<ol class="steps"><li>지원되는 개인 계정으로 웹에서 <b>Settings → Connected Apps</b>를 여세요. 메뉴가 없으면 Personal Intelligence 아래를 확인하세요.</li>
+<li><b>Custom apps → Add a custom app</b>에서 서버 주소를 넣고 Next를 누르세요. 연결한 서버의 로그인 화면에서 개인 키로 승인하세요.</li>
+<li>같은 계정의 앱에서 새 대화를 열고 <b>@</b>를 입력해 Law Semantic Diff를 선택하세요.</li></ol>
+<a href="https://support.google.com/gemini/answer/17209137?hl=en">Gemini 지원 계정 확인 ↗</a></details>
+<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/remote.md#oauth">계정 요건과 인증 방법 ↗</a></div>
+<div><div class="prompt"><strong>MCP 서버 주소</strong><p id="mcp-url">https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp</p><button type="button" data-copy="mcp-url">서버 주소 복사</button><span role="status"></span>
+<p>복사한 주소는 서버 URL 칸에 붙여 넣으세요. 개인 로그인 키와 Claude 토큰은 서로 다릅니다. 키를 URL에 넣지 마세요.</p></div>
+<p class="sub">도구 입력은 AWS 서울 리전으로 전송됩니다. ChatGPT와 Gemini는 서버 측 인증 절차만 시험했습니다. 등록을 마치면 ‘연결 확인’을 선택하세요.</p></div>
 </div>
-<div class="client-panel" id="panel-claude">
-<div><h3>Claude Desktop에서 Cowork를 선택하세요</h3><p>빈 작업 폴더를 연결하고 아래 요청문을 보내세요. 클라우드에서만 실행된다면 같은 앱의 <b>Code</b>에서 내 컴퓨터의 작업 폴더를 선택하세요. 변경 내용을 확인하고 승인한 뒤 앱을 완전히 종료하고 다시 여세요.</p><p><b>모바일</b> · 원격 연결은 위의 ‘휴대폰에서 MCP 사용’을 선택하세요. 로컬 도구는 컴퓨터의 Claude Desktop이 열려 있어야 합니다. 보이지 않으면 파일로 시작하세요.</p>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#desktop">Claude 상세 안내 ↗</a></div>
-<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-claude">복사하기</button></div>
-<p id="text-claude"><!--PROMPT:claude--></p><span role="status"></span></div>
-</div>
-<div class="client-panel" id="panel-chatgpt">
-<div><h3>ChatGPT 데스크톱에서 Codex를 선택하세요</h3><p>Work에 요청할 수도 있습니다. 내 컴퓨터에 설치하려면 <b>Codex에서 로컬 폴더</b>를 선택한 뒤 아래 요청문을 보내세요. 승인한 후 Settings → MCP servers에서 Restart를 누르고 /mcp로 확인하세요.</p><p><b>모바일</b> · 맞춤 MCP 연결은 웹 전용입니다. Work는 클라우드에서 실행됩니다. Remote 탭에서 연결된 컴퓨터의 Codex 작업을 열거나 결과 파일을 첨부하세요. 휴대폰에서 로컬 MCP를 직접 설치하지 않습니다.</p>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#chatgpt">ChatGPT (Codex) 상세 안내 ↗</a></div>
-<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-chatgpt">복사하기</button></div>
-<p id="text-chatgpt"><!--PROMPT:chatgpt--></p><span role="status"></span></div>
-</div>
-<div class="client-panel" id="panel-gemini">
-<div><h3>Gemini에서는 결과 파일부터 열어 보세요</h3><p><a href="results.csv" download>results.csv</a>를 내려받아 Mac 앱의 <b>Task</b> 또는 파일 첨부가 가능한 대화에 넣으세요. </p><p><b>모바일</b> · 지원 계정에서는 웹에서 등록한 맞춤 앱을 사용할 수 있습니다. 개인 로그인 키가 있다면 위의 ‘휴대폰에서 MCP 사용’을 선택하세요.</p>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#gemini">Gemini 상세 안내 ↗</a></div>
-<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-gemini">복사하기</button></div>
-<p id="text-gemini"><!--PROMPT:gemini--></p><span role="status"></span></div>
-</div>
+<div class="client-panel" id="panel-local">
+<div><h3>Claude Desktop 또는 Codex에 직접 설치</h3>
+<p>Mac 또는 Windows 컴퓨터와 터미널이 필요합니다. 원격 서버의 로그인 키는 필요 없습니다.</p>
+<ol class="steps"><li><a href="https://github.com/serithemage/law-semantic-diff/archive/refs/tags/v0.1.0.zip">v0.1.0 ZIP</a>을 풀고 <a href="https://docs.astral.sh/uv/getting-started/installation/">uv를 설치</a>하세요. 압축을 푼 폴더에서 <b>pyproject.toml</b>이 있는 위치에 터미널을 여세요.</li>
+<li><a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#setup">직접 설정 3~4단계</a>의 명령을 차례로 실행하세요. 검사 결과에 <b>OK가 4개</b> 보이면 설정을 출력하세요.</li>
+<li>사용할 앱의 등록 방법을 펼쳐 설정을 저장한 뒤 앱을 재시작하세요. ‘연결 확인’에서 도구 실행을 검사하세요.</li></ol></div>
+<div><h3>앱에 등록하기</h3>
+<details><summary>Claude Desktop 설정 파일</summary><p>Settings → Developer → Edit Config에서 기존 파일을 백업하세요. 새 파일에는 출력된 JSON 전체를 넣으세요. 기존 설정에는 mcpServers 아래에 law-semantic-diff 항목만 추가하세요.</p></details>
+<details><summary>Codex의 명령과 인수 입력</summary><p>Settings → MCP servers → Add server에서 STDIO를 선택하세요. 이름은 law-semantic-diff입니다. command 값을 명령 칸에, args 항목을 순서대로 인수 칸에 넣으세요. JSON 전체를 붙여 넣지 마세요.</p></details>
+<p class="sub">설치를 AI에 맡기려면 명령을 실행할 수 있는 로컬 작업 폴더에서 아래 요청문을 사용하세요. 설정 변경은 직접 확인하고 승인하세요.</p>
+<details><summary>Claude Desktop 설치 요청문</summary><div class="prompt"><strong>Claude 로컬 작업용</strong>
+<p id="text-claude"><!--PROMPT:claude--></p>
+<button type="button" data-copy="text-claude">요청문 복사</button><span role="status"></span></div></details>
+<details><summary>Codex 설치 요청문</summary><div class="prompt"><strong>Codex 로컬 작업용</strong>
+<p id="text-chatgpt"><!--PROMPT:chatgpt--></p>
+<button type="button" data-copy="text-chatgpt">요청문 복사</button><span role="status"></span></div></details>
+<p class="sub">일반 채팅이나 휴대폰 앱에서는 이 요청문으로 컴퓨터에 설치할 수 없습니다.</p></div></div>
 <div class="client-panel" id="panel-test">
-<div><h3>실제로 도구가 실행되는지 확인하세요</h3><p>설치한 앱을 다시 열고 새 대화에 아래 질문을 보내세요. <b>experiment_results</b> 도구의 실행 표시와 후보 33건, 판정 변화 6건이 함께 나오는지 확인하세요.</p><p>숫자만 맞고 실행 표시가 없다면 아직 연결을 확인할 수 없습니다. 사용 중인 계정, 도구 활성화 여부와 앱 권한을 확인하세요.</p>
-<a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#test">연결 확인 상세 안내 ↗</a></div>
-<div class="prompt"><div class="row"><strong>대화에 붙여 넣을 요청문</strong><button type="button" data-copy="text-test">복사하기</button></div>
-<p id="text-test"><!--PROMPT:test--></p><span role="status"></span></div>
-</div>
-<p class="sub">GitHub나 이 페이지의 주소를 서버로 등록하지 마세요. 개인정보, 미공개 사건 자료, 인증 키를 대화에 넣지 마세요.</p>
+<div class="prompt"><strong>도구를 연결한 앱의 새 대화에서 보내세요</strong>
+<p id="text-test"><!--PROMPT:test--></p>
+<button type="button" data-copy="text-test">요청문 복사</button><span role="status"></span></div>
+<div><h3>도구 실행 표시를 먼저 확인하세요</h3>
+<p><b>experiment_results</b> 호출 기록과 후보 33건, 판정 변화 6건이 모두 보여야 합니다. 숫자만 맞으면 연결 여부를 알 수 없습니다.</p>
+<details><summary>도구가 없거나 인증이 실패하면</summary><p>등록한 계정과 조직을 확인한 뒤 새 대화에서 도구를 켜세요. 401 오류가 나면 서버 주소 끝에 /mcp가 있는지, 앱에 맞는 키를 사용했는지 확인하고 다시 인증하세요.</p></details>
+<details><summary>연결을 해제하려면</summary><p>앱의 연결 목록에서 Law Semantic Diff를 선택해 연결을 끊으세요. 로컬 설정은 해당 서버 항목만 제거하고 재시작하세요. 개인 키가 노출됐다면 운영자에게 폐기를 요청하세요.</p></details><a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#test">다른 도구도 확인하기 ↗</a></div></div>
+<p class="sub">개인정보, 미공개 사건 자료, 로그인 키와 토큰은 대화에 넣지 마세요.</p>
 </div></section>
 <section class="wrap" id="contribute"><h2>함께 만들어 주세요</h2>
 <p>Law Semantic Diff는 아직 개발 중입니다. <strong>기능 제안, 버그 리포트, 문서 개선과 코드 기여를 환영합니다.</strong> 개발자가 아니어도 괜찮습니다. 잘못 연결된 조문이나 예상과 다른 판정을 발견하면 법령명과 가상의 사례를 알려 주세요.</p>
@@ -249,9 +296,21 @@ for(const button of document.querySelectorAll('[data-copy]'))button.onclick=asyn
   const text=document.getElementById(button.dataset.copy);
   const status=button.closest('.prompt').querySelector('[role=status]');
   try{
-    await navigator.clipboard.writeText(text.textContent);
-    status.textContent=text.id==='mcp-url'?'서버 주소를 복사했습니다. URL 칸에 붙여 넣으세요.':'복사했습니다. 앱의 대화창에 붙여 넣으세요.';
+    const bundled=text.id==='text-data';
+    const payload=bundled ? text.textContent+'\n\n'+document.getElementById('evidence').textContent : text.textContent;
+    await navigator.clipboard.writeText(payload);
+    status.textContent=bundled?'질문과 표를 복사했습니다. 새 대화에 붙여 넣으세요.':text.id==='mcp-url'?'서버 주소를 복사했습니다. URL 칸에 붙여 넣으세요.':'복사했습니다. 앱의 대화창에 붙여 넣으세요.';
   }catch{
+    if(text.id==='text-data'){
+      const data=document.getElementById('evidence');
+      data.closest('details').open=true;
+      const selection=window.getSelection();
+      const range=document.createRange();
+      range.setStartBefore(text);range.setEndAfter(data);
+      selection.removeAllRanges();selection.addRange(range);
+      status.textContent='선택한 질문과 표를 직접 복사하세요.';
+      return;
+    }
     const range=document.createRange();
     range.selectNodeContents(text);
     const selection=window.getSelection();
@@ -262,7 +321,7 @@ for(const button of document.querySelectorAll('[data-copy]'))button.onclick=asyn
 const buttons=document.querySelectorAll('.filters button');
 for(const button of buttons)button.onclick=()=>{
  for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
- for(const row of document.querySelectorAll('details'))row.hidden=!!button.dataset.filter&&row.dataset.state!==button.dataset.filter;
+ for(const row of document.querySelectorAll('details[data-state]'))row.hidden=!!button.dataset.filter&&row.dataset.state!==button.dataset.filter;
 };
 </script>
 </body></html>

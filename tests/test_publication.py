@@ -113,6 +113,12 @@ class PublicationTests(unittest.TestCase):
             with (site / "results.csv").open(encoding="utf-8-sig") as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 33)
+            preview = report.split('id="evidence" tabindex="0">')[1].split("</pre>")[0]
+            fields = ("article", "status", "review", "path", "reason")
+            self.assertEqual(
+                preview.splitlines()[1:],
+                [escape(" | ".join(row[key] for key in fields)) for row in rows],
+            )
             self.assertEqual((site / "index.html").read_text().count("<details "), 33)
             self.assertEqual(
                 [row["article"] for row in rows],
