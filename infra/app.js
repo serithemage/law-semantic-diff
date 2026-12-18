@@ -63,3 +63,40 @@ const sessions = new cdk.aws_dynamodb.Table(runtime, "OAuthSessions", {
 sessions.grant(fn, "dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:DeleteItem");
 fn.addEnvironment("OAUTH_TABLE", sessions.tableName);
 new cdk.CfnOutput(runtime, "OAuthTable", { value: sessions.tableName });
+
+// CloudWatch supplies gzipped batches. Preserve event IDs, timestamps and streams.
+const { aws_kinesisfirehose: firehose, aws_s3: s3, aws_logs_destinations: destinations } = cdk;
+const archive = new s3.Bucket(runtime, "McpLogArchive", {
+  blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
+  encryption: s3.BucketEncryption.S3_MANAGED,
+  enforceSSL: true,
+  removalPolicy: cdk.RemovalPolicy.RETAIN,
+  lifecycleRules: [{
+    id: "ExpireAfterOneYear",
+    expiration: cdk.Duration.days(365),
+    abortIncompleteMultipartUploadAfter: cdk.Duration.days(1),
+  }],
+});
+const writer = new iam.Role(runtime, "McpArchiveWriter", {
+  assumedBy: new iam.ServicePrincipal("firehose.amazonaws.com"),
+});
+writer.addToPolicy(new iam.PolicyStatement({
+  effect: iam.Effect.DENY,
+  actions: ["s3:DeleteObject*", "s3:PutObjectRetention", "s3:PutObjectLegalHold"],
+  resources: [archive.arnForObjects("*")],
+}));
+const delivery = new firehose.DeliveryStream(runtime, "McpLogDelivery", {
+  destination: new firehose.S3Bucket(archive, {
+    role: writer,
+    bufferingInterval: cdk.Duration.seconds(60),
+    dataOutputPrefix: "live/!{timestamp:yyyy/MM/dd/HH}/",
+    errorOutputPrefix: "errors/!{firehose:error-output-type}/",
+    fileExtension: ".gz",
+  }),
+});
+new logs.SubscriptionFilter(runtime, "ArchiveAllMcpLogs", {
+  logGroup,
+  filterPattern: logs.FilterPattern.allEvents(),
+  destination: new destinations.FirehoseDestination(delivery),
+});
+new cdk.CfnOutput(runtime, "McpLogBucket", { value: archive.bucketName });

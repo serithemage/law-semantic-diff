@@ -61,3 +61,27 @@ This personal test package is not a public submission. The
 [public plugin process](https://developers.openai.com/plugins/deploy/submission)
 also requires OpenAI authentication metadata, domain verification, reviewer
 access and test cases. Never include credentials in a plugin package.
+
+## MCP server logs
+
+CloudWatch Logs retains the Lambda log group for seven days. A subscription
+for all events sends gzip batches through Amazon Data Firehose to a private
+S3 bucket in Seoul. The 60-second buffer is a delivery hint. Use the
+`LawDiffService` stack output `McpLogBucket` to locate the archive.
+
+- `live/YYYY/MM/DD/HH/` uses UTC delivery time. Each gzip stream contains
+  CloudWatch JSON envelopes. Deduplicate by log group and event ID.
+- `backfill/` contains events available before the subscription started.
+- Check `errors/` and the delivery stream's CloudWatch logs for failures.
+
+S3 Lifecycle expires objects 365 days after creation. Deletion is asynchronous.
+The bucket remains if the stack is deleted. This policy does not enforce
+immutable storage. Keep log contents private.
+
+```sh
+bucket=$(aws cloudformation describe-stacks --region ap-northeast-2 \
+  --stack-name LawDiffService --output text \
+  --query 'Stacks[0].Outputs[?OutputKey==`McpLogBucket`].OutputValue | [0]')
+aws s3 ls "s3://$bucket/live/" --recursive
+aws s3api get-bucket-lifecycle-configuration --bucket "$bucket"
+```
