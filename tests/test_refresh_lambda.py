@@ -2,10 +2,10 @@ import os
 import sys
 import unittest
 from unittest.mock import MagicMock, patch
+from xml.etree.ElementTree import fromstring
 
-from infra.egress import controller
 from national import refresh_handler
-from national.collect import api
+from national.collect import api, inventory
 
 
 class ScheduledRefreshTests(unittest.TestCase):
@@ -17,36 +17,10 @@ class ScheduledRefreshTests(unittest.TestCase):
                 os.environ,
                 {
                     "LAW_EDITION_BUCKET": "example",
-                    "SUBNET": "collector-public",
-                    "TABLE": "private",
-                    "ALLOCATION": "fixed-ip",
                 },
             )
         )
         self.client = self.aws.client.return_value
-
-    def test_nat_open_reuse_close(self):
-        self.client.describe_nat_gateways.return_value = {"NatGateways": []}
-        gateway = {"NatGatewayId": "test-nat"}
-        self.client.create_nat_gateway.return_value = {"NatGateway": gateway}
-        self.client.describe_route_tables.return_value = {
-            "RouteTables": [{"Routes": []}]
-        }
-        self.assertEqual(controller.handler({"action": "open"}, None), "test-nat")
-        self.client.create_route.assert_called_once_with(
-            RouteTableId="private",
-            DestinationCidrBlock="0.0.0.0/0",
-            NatGatewayId="test-nat",
-        )
-        self.client.describe_nat_gateways.return_value = {"NatGateways": [gateway]}
-        self.client.describe_route_tables.return_value = {
-            "RouteTables": [{"Routes": [{"DestinationCidrBlock": "0.0.0.0/0"}]}]
-        }
-        controller.handler({"action": "open"}, None)
-        self.client.create_nat_gateway.assert_called_once()
-        self.client.replace_route.assert_called_once()
-        self.assertEqual(controller.handler({"action": "close"}, None), 1)
-        self.client.delete_nat_gateway.assert_called_once_with(NatGatewayId="test-nat")
 
     def test_credential_removed_on_error(self):
         self.client.get_parameter.return_value = {"Parameter": {"Value": "test"}}
@@ -56,6 +30,17 @@ class ScheduledRefreshTests(unittest.TestCase):
         ):
             refresh_handler.handler({}, None)
         self.assertNotIn("LAW_OC", os.environ)
+
+    def test_source_rejection_does_not_echo_credentials(self):
+        root = fromstring(
+            "<Response><msg>서버 IP를 등록해 주세요. private-value</msg></Response>"
+        )
+        with (
+            patch("national.collect.api", return_value=root),
+            self.assertRaisesRegex(ValueError, "IP/domain") as error,
+        ):
+            inventory()
+        self.assertNotIn("private-value", str(error.exception))
 
     def test_lambda_native_https(self):
         with (

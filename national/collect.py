@@ -64,6 +64,14 @@ def inventory():
     while True:
         root = api("lawSearch", target="law", nw=3, display=100, page=page)
         if not (root.findtext("totalCnt") or "").isdigit():
+            # Never log a raw upstream response. It can echo caller details.
+            reason = " ".join(root.itertext())
+            if "IP" in reason.upper() and "등록" in reason:
+                raise ValueError("Law API rejected source IP/domain registration")
+            if "사용자" in reason and "검증" in reason:
+                raise ValueError("Law API rejected user verification")
+            if "초과" in reason:
+                raise ValueError("Law API limit exceeded")
             raise ValueError(
                 "Inventory unavailable. Check LAW_OC, registered IP and API status."
             )
