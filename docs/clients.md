@@ -2,7 +2,11 @@
 
 **코드를 몰라도 먼저 아래 요청문을 복사해 보세요.** 앱에서 작업을 맡기는 기능의 이름은 제품마다 다릅니다. 화면에는 **Claude Cowork**, **ChatGPT Work 또는 Codex**, **Gemini Task**로 표시됩니다. 앱에 따라 할 수 있는 일이 다릅니다.
 
-MCP는 대화 중 AI가 이 프로젝트의 법령 조회기나 검증기를 불러 쓰도록 연결하는 방식입니다. **공개 실험 결과에 질문할 때는 설치할 필요가 없습니다.** 이 프로젝트는 누구나 입력할 수 있는 공용 MCP 서버 주소를 제공하지 않습니다.
+MCP는 대화 중 AI가 이 프로젝트의 법령 조회기나 검증기를 불러 쓰도록 연결하는 방식입니다. **공개 실험 결과에 질문할 때는 설치할 필요가 없습니다.**
+
+**운영자에게 토큰을 받은 분**은 [Claude 원격 연결](remote.md#mobile)을 사용하세요. 원격 도구의 입력은 AWS 서버에 전달됩니다.
+
+**로컬 실행**을 원하면 컴퓨터에 서버와 법령 데이터베이스를 설치하세요. GitHub에서 코드와 데이터를 내려받은 뒤 [직접 설정](#setup)을 따르세요. 앱이 서버를 실행하고 표준 입력과 출력(STDIO)으로 통신하므로 외부 포트를 열거나 서버 주소를 입력할 필요가 없습니다. 법령 조회와 Z3 검증은 로컬에서 실행됩니다. 질문과 도구 실행 결과는 AI 서비스에 전달될 수 있습니다.
 
 | 사용 중인 앱 | 컴퓨터에서 시작 | 휴대폰에서 시작 |
 |---|---|---|
@@ -51,7 +55,7 @@ national.mcp_server --claude-config로 내 경로에 맞는 설정을 만들고,
 <a id="claude-mobile"></a>
 ### Claude 모바일 · iPhone과 Android
 
-같은 계정과 조직으로 로그인해 **Cowork → 새 대화 → ＋ → Connectors**에서 연결된 도구를 찾아보세요. 컴퓨터에 설치한 로컬 도구는 해당 컴퓨터의 Claude Desktop이 켜져 있고 연결 권한이 있어야 합니다. 휴대폰에 프로그램이 설치되는 것은 아닙니다. 도구가 보이지 않으면 [파일 첨부](#file)를 사용하세요. 조직에서 원격 커넥터를 제공하면 관리자가 안내한 연결을 선택하세요.
+[Claude 웹에서 원격 커넥터를 등록](remote.md#mobile)한 뒤 같은 계정과 조직으로 앱에 로그인하세요. 새 대화에서 **＋ → Connectors**를 열고 Law Semantic Diff를 켠 뒤 [확인 질문](#test)을 보내세요. 컴퓨터를 꺼도 됩니다. 모바일에서 추가 메뉴가 보이지 않으면 웹에서 설정하세요. 토큰이 없으면 [파일 첨부](#file)를 사용하세요.
 
 [Claude Cowork 기기별 기능](https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile) · [커넥터 사용법](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)
 
@@ -77,7 +81,7 @@ Codex의 로컬 MCP에 law-semantic-diff를 STDIO 방식으로 등록해 줘.
 <a id="chatgpt-mobile"></a>
 ### ChatGPT 모바일 · iPhone과 Android
 
-모바일 **Work**는 클라우드에서 실행됩니다. 휴대폰에서 새 로컬 MCP 서버를 직접 등록할 수 없습니다. **Remote** 탭이 있고 컴퓨터와 연결해 두었다면 해당 컴퓨터의 Codex 작업을 열어 [확인 질문](#test)을 보내세요. Remote가 없으면 [파일 첨부](#file)를 이용하세요.
+ChatGPT의 맞춤 MCP 연결은 웹 전용입니다. 모바일 **Work**는 클라우드에서 실행됩니다. 휴대폰에서 새 로컬 MCP 서버를 직접 등록할 수 없습니다. **Remote** 탭이 있고 컴퓨터와 연결해 두었다면 해당 컴퓨터의 Codex 작업을 열어 [확인 질문](#test)을 보내세요. Remote가 없으면 [파일 첨부](#file)를 이용하세요.
 
 [ChatGPT Work와 Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) · [데스크톱 MCP 설정](https://developers.openai.com/codex/mcp/) · [원격 연결과 모바일 제한](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
@@ -100,7 +104,7 @@ Law Semantic Diff의 실험 결과를 Gemini에서 사용하고 싶어.
 <a id="gemini-mobile"></a>
 ### Gemini 모바일 · iPhone과 Android
 
-한국에서는 [파일 첨부](#file)로 시작하세요. Google의 안내에 따르면 맞춤 앱은 현재 미국의 만 18세 이상 개인 계정에서 영어로 제공되며 기록 설정이 켜져 있어야 합니다. 등록은 Gemini 웹에서만 가능합니다. 지원 계정에서 관리자가 제공한 MCP 주소로 미리 연결했다면 같은 계정의 모바일 앱에서 **@**를 눌러 해당 앱을 선택하세요. 이 프로젝트는 공용 MCP 주소를 제공하지 않습니다.
+Gemini는 지원 계정으로 웹에서 맞춤 앱을 등록한 뒤 모바일 앱에서 **@**로 선택할 수 있습니다. 이 서버의 고정 Bearer 토큰을 Gemini에 등록할 수 있는지는 확인되지 않았습니다. [파일 첨부](#file)를 권합니다.
 
 [Gemini Mac 앱에서 작업 요청](https://support.google.com/gemini/answer/17208717?hl=en) · [Gemini 맞춤 앱 지원 조건](https://support.google.com/gemini/answer/17209137?hl=en)
 
@@ -150,7 +154,7 @@ Law Semantic Diff의 experiment_results 도구를 실제로 호출해 줘.
 
 5. [연결 확인 질문](#test)을 실행하세요. 폴더를 옮겼다면 새 위치에서 4단계를 다시 진행하세요.
 
-**흔한 문제** · uv를 찾지 못하면 터미널을 다시 열어 보세요. 메뉴가 보이지 않으면 앱 버전과 조직 권한을 확인하세요. 서버 주소를 요구하면 원격 설정 화면입니다. GitHub나 Pages 주소를 넣지 마세요. [관리자용 원격 연결 안내](remote.md)를 담당자에게 전달하세요.
+**흔한 문제** · uv를 찾지 못하면 터미널을 다시 열어 보세요. 메뉴가 보이지 않으면 앱 버전과 조직 권한을 확인하세요. 서버 주소를 요구하면 원격 설정 화면입니다. GitHub나 Pages 주소를 넣지 마세요. 로컬 설정은 위 4단계로 돌아가세요. 원격 서버는 [인증 안내](remote.md#mobile)를 확인하세요.
 
 <a id="remote"></a>
 

@@ -1,8 +1,33 @@
-# 관리자용 원격 MCP 연결
+# 원격 MCP 연결
 
-개인 사용자는 [앱별 시작 안내](clients.md)를 먼저 확인하세요. 이 문서는 조직의 원격 연결을 준비하는 운영자용입니다.
+<a id="mobile"></a>
+## Claude 웹에서 등록하고 휴대폰에서 사용하기
 
-## 서버 준비
+운영자가 발급한 토큰이 필요합니다. 주소만 입력하면 인증에 실패합니다. 토큰이 없다면 [파일 첨부](clients.md#file)로 공개 결과를 확인하세요.
+
+1. Claude 웹의 **Connectors → + Add → Add custom connector**를 여세요. Team·Enterprise에서는 조직 소유자가 먼저 등록합니다.
+2. 아래 주소 전체를 서버 URL에 붙여 넣고 **Continue**를 누르세요. 이름은 **Law Semantic Diff**로 지정하세요.
+
+   ```text
+   https://6f6w6ylg2yapimyeolsctshce40rjfef.lambda-url.ap-northeast-2.on.aws/mcp
+   ```
+
+3. **Sign-in method → API key**에서 토큰 값만 입력하세요. **Send as → Authorization: Bearer**를 선택하면 Claude가 접두사를 붙입니다. **Add**를 누르세요.
+4. iPhone 또는 Android에서 같은 계정과 조직으로 로그인하세요. 새 대화의 **＋ → Connectors**에서 도구를 켜세요.
+5. “experiment_results 도구를 실행해서 후보 수와 판정 변화 건수를 알려 줘.”라고 요청하세요. 도구 실행 표시와 후보 33건, 판정 변화 6건을 확인하세요.
+
+토큰은 인증 칸에만 입력하세요. URL이나 대화에 넣지 마세요. 도구 입력은 AWS 서울 리전으로 전달됩니다. 개인정보나 비공개 사건 자료는 입력하지 마세요.
+
+배포 서버에서 MCP 클라이언트로 인증과 도구 4개를 확인했습니다. 휴대폰 절차는 [Claude 인증 설정](https://support.claude.com/en/articles/11175166-getting-started-with-custom-connectors-using-remote-mcp)과 [모바일 안내](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities)를 따릅니다. 실제 휴대폰 앱에서는 검증하지 않았습니다.
+
+- [ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)의 맞춤 MCP 연결은 웹 전용입니다.
+- [Gemini](https://support.google.com/gemini/answer/17209137?hl=en)는 웹에서 등록하고 모바일에서 사용할 수 있습니다. 이 서버의 고정 Bearer 인증 지원 여부는 확인되지 않았습니다.
+
+## 조직에서 별도 서버 운영하기
+
+아래 절차는 자체 서버와 인증 게이트웨이를 관리하는 운영자용입니다. [AWS 배포 안내](../infra/README.md)도 참고하세요.
+
+### 서버 준비
 
 Git, Python 3.12 이상, uv를 준비합니다. 기존 저장소와 데이터베이스가 있으면 복원 단계는 건너뜁니다.
 
@@ -14,7 +39,7 @@ uv run --locked --extra mcp python -m national.mcp_check
 ```
 
 <a id="remote"></a>
-## 원격 연결 준비하기
+### 원격 연결 준비하기
 
 서버 운영자가 데이터베이스를 준비한 호스트에서 다음 명령을 실행한다. 프로세스가 실행되는 동안에만 연결할 수 있다.
 

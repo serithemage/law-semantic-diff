@@ -12,13 +12,19 @@
 
 **개발 경험이 없다면 아래 [재현하기](#재현하기) 명령 대신 이 섹션부터 읽어 주세요.** [앱별 안내와 복사 버튼](https://serithemage.github.io/law-semantic-diff/#clients)에서 원하는 앱을 고르거나 아래 요청문을 펼쳐 대화창에 붙여 넣으세요.
 
-MCP는 AI가 법령 조회·검증 도구를 불러 쓰게 하는 연결 방식입니다. 작업 모드에 설치를 요청할 수 있지만, 앱의 권한과 실행 위치에 따라 직접 승인하거나 설정을 마쳐야 합니다. GitHub와 Pages 주소는 MCP 서버 주소로 쓸 수 없습니다.
+MCP는 AI가 법령 조회·검증 도구를 불러 쓰게 하는 연결 방식입니다.
+
+**Claude 모바일에서 법령을 조회하려면** 운영자가 발급한 토큰으로 [원격 MCP를 등록](docs/remote.md#mobile)하세요. 웹에서 한 번 등록하면 같은 계정의 iPhone·Android 앱에서 사용할 수 있습니다. 개인 컴퓨터를 켜 둘 필요가 없습니다.
+
+**컴퓨터에서 직접 실행하려면** [로컬 설치 방법](docs/clients.md#setup)에 따라 Claude Desktop, Claude Code 또는 Codex에 등록하면 앱이 서버를 직접 실행합니다. 기본 연결 방식(STDIO)에서는 외부 포트를 열 필요가 없습니다.
+
+**ChatGPT 일반 채팅은 로컬 MCP에 직접 연결할 수 없습니다.** 컴퓨터에서 Codex를 사용하세요. 로컬 설정에서는 법령 조회와 Z3 검증이 내 컴퓨터에서 실행되지만, 질문과 도구 실행 결과는 AI 서비스에 전송될 수 있습니다.
 
 | 앱 | 컴퓨터에서 | 휴대폰에서 |
 |---|---|---|
-| Claude | [Cowork](docs/clients.md#desktop)에서 요청하고 로컬 실행이 필요하면 Code로 전환 | [Cowork](docs/clients.md#claude-mobile)에서 연결된 컴퓨터의 도구 확인 |
+| Claude | [Cowork](docs/clients.md#desktop)에서 요청하고 로컬 실행이 필요하면 Code로 전환 | [웹에서 등록한 원격 커넥터 사용](docs/clients.md#claude-mobile) |
 | ChatGPT | [Work 또는 Codex](docs/clients.md#chatgpt)에서 로컬 작업 폴더 선택 | [Work](docs/clients.md#chatgpt-mobile)에서 파일 분석 또는 Remote로 기존 Codex 작업 열기 |
-| Gemini | [Mac의 Task](docs/clients.md#gemini)에서 결과 파일 분석 | [모바일 앱](docs/clients.md#gemini-mobile)에서 파일 첨부 또는 지원 계정의 연결된 앱 선택 |
+| Gemini | [Mac의 Task](docs/clients.md#gemini)에서 결과 파일 분석 | [모바일 앱](docs/clients.md#gemini-mobile)에서 파일 첨부 (이 서버의 인증 호환성 미확인) |
 
 **휴대폰만 있거나 설치 없이 시작하려면** [results.csv 내려받기](https://serithemage.github.io/law-semantic-diff/results.csv) → 새 대화의 ＋ 또는 클립 → 파일 첨부 → 첫 번째 요청문을 사용하세요. 파일만으로는 새 조문을 조회하거나 검증기를 실행할 수 없습니다. 한국에서 Gemini를 사용할 때도 이 방법을 권합니다.
 
@@ -88,7 +94,7 @@ Law Semantic Diff의 experiment_results 도구를 실제로 호출해 줘.
 
 </details>
 
-연결이 성공하면 `experiment_results` 도구의 실행 표시와 함께 후보 33건, 판정 변화 6건이 나옵니다. 비밀번호나 비공개 사건 자료를 대화에 넣지 마세요. [설치와 문제 해결](docs/clients.md) · [관리자용 원격 연결](docs/remote.md)
+연결이 성공하면 `experiment_results` 도구의 실행 표시와 함께 후보 33건, 판정 변화 6건이 나옵니다. 비밀번호나 비공개 사건 자료를 대화에 넣지 마세요. [설치와 문제 해결](docs/clients.md) · [원격 연결 안내](docs/remote.md)
 
 ## 누구에게 유용할까?
 
