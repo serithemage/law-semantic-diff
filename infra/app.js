@@ -43,6 +43,8 @@ const fn = new lambda.DockerImageFunction(runtime, "Mcp", {
   functionName: name, logGroup,
   code: lambda.DockerImageCode.fromEcr(images, { tagOrDigest: "live" }),
   memorySize: 1024, timeout: cdk.Duration.seconds(20),
+  // Keep the previous verified database until its replacement passes SHA-256.
+  ephemeralStorageSize: cdk.Size.mebibytes(1024),
   reservedConcurrentExecutions: 3,
 });
 fn.addToRolePolicy(new iam.PolicyStatement({
