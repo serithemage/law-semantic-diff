@@ -46,6 +46,6 @@ jobs:
             if aws lambda get-function-configuration --function-name lawdiff-mcp --query State >/dev/null; then break; fi
             sleep 5
           done
-          aws lambda wait function-active-v2 --function-name lawdiff-mcp
+          aws lambda wait function-active --function-name lawdiff-mcp
           aws lambda update-function-code --function-name lawdiff-mcp --image-uri "$image@$digest" --query LastUpdateStatus
-          aws lambda wait function-updated-v2 --function-name lawdiff-mcp
+          aws lambda wait function-updated --function-name lawdiff-mcp
