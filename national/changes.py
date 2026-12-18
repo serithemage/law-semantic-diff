@@ -72,6 +72,17 @@ def differences(old, new):
     for n in sorted(added, key=order):
         targets[new[n]].append(n)
     counts = (Counter(old.values()), Counter(new.values()))
+
+    def title_index(rows, numbers):
+        result = defaultdict(list)
+        for number in sorted(numbers, key=order):
+            title = rows[number][0]
+            if title:
+                result[title].append(number)
+        return result
+
+    old_titles = title_index(old, removed)
+    new_titles = title_index(new, added)
     paired = set()
     for n in sorted(removed, key=order):
         row = old[n]
@@ -79,12 +90,12 @@ def differences(old, new):
         if matches and row[1].strip() and counts[0][row] == counts[1][row] == 1:
             paired.add(matches[0])
             yield "moved", n, matches[0], []
-        elif matches:
-            yield "review", n, None, matches
+        elif matches or new_titles[row[0]]:
+            yield "review", n, None, matches or new_titles[row[0]]
         else:
             yield "deleted", n, n if n in new else None, []
     for n in sorted(added - paired, key=order):
-        matches = origins[new[n]]
+        matches = origins[new[n]] or old_titles[new[n][0]]
         yield "review" if matches else "added", n if n in old else None, n, matches
     for n in sorted(old.keys() & new.keys(), key=order):
         if not deleted(old[n]) and not deleted(new[n]) and old[n] != new[n]:
