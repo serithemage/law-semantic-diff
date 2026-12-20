@@ -33,20 +33,32 @@ jobs:
         with:
           role-to-assume: ${{ vars.LAWDIFF_PUBLISH_ROLE }}
           aws-region: ap-northeast-2
-      - name: Publish image and deploy its digest
+      - name: Publish image
+        id: publish
         run: |
           registry="$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com"
           aws ecr get-login-password | docker login --username AWS --password-stdin "$registry"
           image="$registry/lawdiff-mcp"
-          docker tag lawdiff-mcp "$image:live"
-          docker push "$image:live"
-          digest=$(aws ecr batch-get-image --repository-name lawdiff-mcp --image-ids imageTag=live --query 'images[0].imageId.imageDigest' --output text)
+          # live names the last image that passed the check. CDK deploys that tag.
+          docker tag lawdiff-mcp "$image:candidate"
+          docker push "$image:candidate"
+          digest=$(aws ecr batch-get-image --repository-name lawdiff-mcp --image-ids imageTag=candidate --query 'images[0].imageId.imageDigest' --output text)
           [[ "$digest" == sha256:* ]]
+          if ! aws ecr describe-images --repository-name lawdiff-mcp --image-ids imageTag=live >/dev/null 2>&1; then
+            docker tag lawdiff-mcp "$image:live"
+            docker push "$image:live"
+          fi
           # During initial provisioning CDK creates the function after the first push.
           for _ in {1..60}; do
             if aws lambda get-function-configuration --function-name lawdiff-mcp --query State >/dev/null; then break; fi
             sleep 5
           done
           aws lambda wait function-active --function-name lawdiff-mcp
-          aws lambda update-function-code --function-name lawdiff-mcp --image-uri "$image@$digest" --query LastUpdateStatus
-          aws lambda wait function-updated --function-name lawdiff-mcp
+          echo "repository=$image" >> "$GITHUB_OUTPUT"
+          echo "image=$image@$digest" >> "$GITHUB_OUTPUT"
+      - name: Serve the image and keep it only if the live endpoint passes
+        run: bash infra/release.sh "${{ steps.publish.outputs.image }}"
+      - name: Mark the verified image as live
+        run: |
+          docker tag lawdiff-mcp "${{ steps.publish.outputs.repository }}:live"
+          docker push "${{ steps.publish.outputs.repository }}:live"

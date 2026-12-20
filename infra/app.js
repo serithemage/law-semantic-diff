@@ -28,7 +28,9 @@ const role = new iam.Role(base, "Publish", {
 });
 repo.grantPullPush(role);
 role.addToPolicy(new iam.PolicyStatement({
-  actions: ["lambda:UpdateFunctionCode", "lambda:GetFunctionConfiguration"],
+  // The release reads the previous image to restore it, and the URL to test it.
+  actions: ["lambda:UpdateFunctionCode", "lambda:GetFunctionConfiguration",
+    "lambda:GetFunction", "lambda:GetFunctionUrlConfig"],
   resources: [base.formatArn({ service: "lambda", resource: "function",
     resourceName: name, arnFormat: cdk.ArnFormat.COLON_RESOURCE_NAME })],
 }));
@@ -117,3 +119,12 @@ fn.addToRolePolicy(new iam.PolicyStatement({
   resources: ["current.json", "editions/*.sqlite.gz", "inventories/*.json"].map(key => editions.arnForObjects(key)),
 }));
 new cdk.CfnOutput(runtime, "LawEditionBucket", { value: editions.bucketName });
+// A release counts only after the deployed endpoint passes infra/smoke.py.
+// That check signs in with the shared credential and reads the edition pointer.
+new iam.Policy(runtime, "ReleaseCheck", { roles: [role], statements: [
+  new iam.PolicyStatement({ actions: ["ssm:GetParameter"],
+    resources: [runtime.formatArn({ service: "ssm", resource: "parameter",
+      resourceName: "lawdiff/mcp/token" })] }),
+  new iam.PolicyStatement({ actions: ["s3:GetObject"],
+    resources: [editions.arnForObjects("current.json")] }),
+] });
