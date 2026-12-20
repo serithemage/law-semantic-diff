@@ -20,7 +20,54 @@ async def check(port=None):
     await check_transport(transport)
 
 
-async def check_transport(transport):
+async def check_service(call, pointer):
+    """Compare a deployed server with the published edition pointer."""
+    article = await call("article_text", law="공직선거법", number="15")
+    edition = article["edition"]
+    # A server that cannot load the published edition answers from the research one.
+    if edition.get("fallback") or edition["version"] != pointer["version"]:
+        raise ValueError("server does not serve the published edition")
+    if edition["as_of"] != pointer["as_of"] or edition["stale"]:
+        raise ValueError("published edition is stale or mislabelled")
+    editions = (await call("list_editions"))["editions"]
+    if editions[-1] != {"as_of": pointer["as_of"], "version": pointer["version"]}:
+        raise ValueError("published edition is not the latest listed")
+    plan = pointer.get("upcoming")
+    if not plan:
+        if article["upcoming"]["status"] != "unknown":
+            raise ValueError("upcoming text reported without a collection record")
+        return
+    if article["upcoming"]["status"] not in ("collected", "partial"):
+        raise ValueError("collected upcoming data is not served")
+    sample = plan.get("sample")
+    if not sample:
+        return
+    text = await call(
+        "article_text",
+        law=sample["law"],
+        number=sample["number"],
+        upcoming_version=sample["version"],
+    )
+    if text["listing"] != "시행예정" or not text["body"]:
+        raise ValueError("upcoming article text is not served")
+    if text["edition"]["version"] != pointer["version"]:
+        raise ValueError("upcoming text came from another edition")
+    if len(editions) > 1 and sample["current"]:
+        report = await call(
+            "compare_editions",
+            law=sample["law"],
+            before=editions[0]["as_of"],
+            after=pointer["as_of"],
+            limit=1,
+        )
+        if report["after"]["edition"]["version"] != pointer["version"]:
+            raise ValueError("comparison used another edition")
+        listed = report["after"]["upcoming"]["versions"]
+        if sample["version"] not in [v["version"] for v in listed]:
+            raise ValueError("comparison omits the upcoming version")
+
+
+async def check_transport(transport, pointer=None):
     async with transport as streams, ClientSession(*streams[:2]) as session:
         await session.initialize()
         tools = (await session.list_tools()).tools
@@ -104,6 +151,10 @@ async def check_transport(transport):
         )
         if not invalid.isError:
             raise ValueError("invalid depth accepted")
+        if pointer:
+            if actual != remote:
+                raise ValueError("archive tools are missing")
+            await check_service(call, pointer)
 
 
 if __name__ == "__main__":

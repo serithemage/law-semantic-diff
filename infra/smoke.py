@@ -1,6 +1,8 @@
-"""Verify the deployed endpoint using AWS CLI credentials without printing secrets."""
+"""Verify the deployed endpoint against the published edition pointer.
+Uses AWS CLI credentials and prints no secrets."""
 
 import asyncio
+import json
 import subprocess
 
 import httpx
@@ -41,7 +43,19 @@ async def main():
             "Parameter.Value",
         )
         client.headers["Authorization"] = f"Bearer {token}"
-        await check_transport(streamable_http_client(endpoint, http_client=client))
+        bucket = aws(
+            "lambda",
+            "get-function-configuration",
+            "--function-name",
+            "lawdiff-mcp",
+            "--query",
+            "Environment.Variables.LAW_EDITION_BUCKET",
+        )
+        pointer = json.loads(aws("s3", "cp", f"s3://{bucket}/current.json", "-"))
+        await check_transport(
+            streamable_http_client(endpoint, http_client=client), pointer
+        )
+        print("OK published edition", pointer["version"], pointer["as_of"])
 
 
 if __name__ == "__main__":

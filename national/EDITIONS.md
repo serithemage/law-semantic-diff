@@ -56,14 +56,21 @@ uv run --locked --extra mcp python -m infra.smoke
 서울 리전의 `LawDiffRefresh` 스택은 조회 서버와 독립적으로 동작한다. 수집 전용 Lambda가 기본 인터넷 연결로 법제처에 요청한다. 인증 설정은 변동 출발지 IP를 허용해야 한다. 별도 VPC, 고정 IP, NAT 게이트웨이는 사용하지 않는다.
 
 1. 위에서 설정한 `LAW_EDITION_BUCKET`을 사용한다. 서울 리전의 SSM SecureString `/lawdiff/refresh/oc`에 법제처 인증키를 준비한다.
-2. `infra`에서 `npm ci`를 실행한다. 아래 첫 명령은 예약이 꺼진 상태로 배포한다. 두 번째 명령으로 한 번 수집하고 응답의 확인 시각을 S3와 대조한다.
+2. `infra`에서 `npm ci`를 실행한다. 처음 만들 때만 아래 명령으로 예약이 꺼진 상태의 스택을 배포한다. 예약을 켜려면 `-c scheduled=true`를 추가한다.
 
    ```sh
    npx cdk deploy -a 'node refresh.js' LawDiffRefresh --parameters EditionBucket="$LAW_EDITION_BUCKET"
-   aws lambda invoke --function-name lawdiff-refresh --cli-read-timeout 920 /tmp/lawdiff-refresh-result.json
    ```
 
-3. 예약을 활성화하려면 배포 명령에 `-c scheduled=true`를 추가한다. 이후 배포할 때도 이 옵션을 유지한다. 조회 서버 이미지 갱신만으로는 수집 코드가 바뀌지 않는다.
+3. 수집 코드를 바꾼 뒤에는 저장소 루트에서 `bash infra/release_refresh.sh`로 배포한다. 조회 서버 이미지 갱신만으로는 수집 코드가 바뀌지 않는다. 이 명령은 다음 순서로 동작하며, 모든 검사를 통과해야 성공으로 끝난다.
+
+   - 실행 중인 함수 코드를 내려받아 둔다. 예약 규칙의 현재 상태(켜짐 또는 꺼짐)를 읽어 그대로 유지한 채 스택을 배포한다.
+   - 함수를 한 번 호출해 실제로 수집한다. 호출이 오류 없이 끝나고, 응답의 판본 ID·확인 시각·체크섬이 S3의 `current.json`과 같아야 한다.
+   - 게시된 판본을 다시 내려받아 SHA-256과 내용을 검사한다(`national.refresh verify`).
+   - 운영 조회 서버가 그 판본을 제공하는지 `infra.smoke`로 확인한다. 판본에 시행 예정 조문이 있으면 `upcoming.sample`에 적힌 조문을 실제로 읽는다.
+   - 하나라도 실패하면 내려받아 둔 이전 코드를 함수에 다시 올리고 실패로 끝난다. 이때 스택의 템플릿과 실제 함수 코드가 달라지므로 원인을 고친 뒤 다시 배포한다. 실패한 실행이 판본을 게시했다면 아래 복구 절차로 `current.json`을 되돌린다.
+
+   이 호출은 수동 실행이므로 30일 연속 예약 실행 기록에는 넣지 않는다.
 
 EventBridge가 한국 시간 매일 오전 3시(UTC 18시)에 실행한다. 갱신 실패 시 마지막으로 게시한 판본을 유지한다. CloudWatch에서 함수 오류를 확인하고 알림을 받으려면 스택 출력의 `AlertTopic`에 수신처를 연결한다. 30일 연속 운영 여부는 `current.json` 버전별 확인 시각으로 판단한다.
 

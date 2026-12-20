@@ -9,10 +9,28 @@ Run `gh workflow run deploy-mcp.yml --ref main`. Check the Deploy MCP run
 in Actions. The job verifies the snapshot, builds a Linux x86 image, assumes
 the publishing role using GitHub OIDC, and updates Lambda by digest.
 The role trusts only the immutable repository subject on main.
-It cannot read the SSM token or deploy CDK stacks.
+It cannot deploy CDK stacks.
 
-After deployment, run `uv run --locked --extra mcp python -m infra.smoke`.
-This checks anonymous rejection and exercises the four core tools and both archive tools when available.
+The run succeeds only if the deployed endpoint passes the end-to-end check.
+`infra/release.sh` records the image that is serving, puts the new image on
+the function and runs `uv run --locked --extra mcp python -m infra.smoke`.
+If the check fails, the script restores the recorded image, runs the check
+again to report whether the restored service is healthy, and fails the run.
+The `live` tag in ECR moves only after the check passes. A later
+`cdk deploy` therefore cannot bring back a rejected image.
+
+The check calls the public endpoint as a client. It expects an anonymous request
+to be rejected, exercises the four core tools and both archive tools, and
+compares the answers with `current.json` in the edition bucket. The server must
+serve exactly the published edition, not the built-in research fallback, and
+the edition must not be stale. When the edition holds upcoming text, the check
+reads the article named in `upcoming.sample` and looks for its version in
+`compare_editions`. For this the publishing role can read the shared credential
+at `/lawdiff/mcp/token` and `current.json`. The credential stays in process
+memory and is never printed. Anyone who can change `main` can therefore reach
+the credential, as they already could by deploying code to the function.
+
+Run the same check by hand at any time with operator credentials.
 
 ## Provision infrastructure
 
