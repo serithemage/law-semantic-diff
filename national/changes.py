@@ -15,6 +15,15 @@ from .effective import article_effective, upcoming
 from .refresh import load_inventory
 
 
+class Absent(ValueError):
+    """The article is in neither edition. Callers that reported its removal
+    earlier can tell this apart from a mistyped number."""
+
+    def __init__(self, message, law):
+        super().__init__(message)
+        self.law = law
+
+
 def law_id(dbs, law):
     ids = {
         row[0]
@@ -172,7 +181,7 @@ def compare(
     lid = law_id(dbs, law)
     texts = [articles(db, lid) for db in dbs]
     if number and not any(number in rows for rows in texts):
-        raise ValueError("두 판본 모두에 없는 조문입니다.")
+        raise Absent("두 판본 모두에 없는 조문입니다.", lid)
     items = [
         (kind, (a, b, candidates))
         for kind, a, b, candidates in differences(*texts)

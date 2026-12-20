@@ -83,6 +83,7 @@ class NoticeTests(unittest.TestCase):
                 lambda database, manifests: [files[m["sha256"]] for m in manifests],
             )
         )
+        self.files = files
         self.store = notify.SqliteStore(folder / "notices.sqlite")
         self.addCleanup(self.store.close)
         self.folder = folder
@@ -225,6 +226,40 @@ class NoticeTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             self.run_to("2031-04-01")
+
+    def test_removed_article_is_reported_once_and_does_not_block_later_runs(self):
+        gone = {n: row for n, row in THIRD.items() if n != "4"}
+        later = gone | {"5": ("절차", "시험대상은 신청서를 우편으로 낸다.")}
+        for index, (day, act) in enumerate(
+            {"2031-04-10": gone, "2031-05-10": later}.items(), start=10
+        ):
+            sha = f"{index:064x}"
+            self.files[sha] = self.folder / f"{day}.sqlite"
+            write(self.files[sha], act)
+            self.manifests[day] = {
+                "as_of": day,
+                "version": f"fixture-{day}",
+                "sha256": sha,
+                "checked_at": f"{day}T00:00:00+00:00",
+            }
+        self.store.subscribe("검토자-가", "가상시험법", "4")
+        self.store.subscribe("검토자-가", "가상시험법", "5")
+        self.store.subscribe("검토자-나", "가상시험법", "99")
+        self.run_to("2031-03-01")
+        outcome = self.run_to("2031-04-10")
+        self.assertEqual(
+            self.subjects(outcome, "검토자-가")["text:900001:4"]["notice"]["change"],
+            "deleted",
+        )
+        outcome = self.run_to("2031-05-10")
+        self.assertEqual([e["subscriber"] for e in outcome["errors"]], ["검토자-나"])
+        self.assertEqual(
+            {s for s in self.subjects(outcome, "검토자-가") if s.startswith("text:")},
+            {"text:900001:5"},
+        )
+        self.assertEqual(
+            self.store.cursor("검토자-가", "가상시험법")["as_of"], "2031-05-10"
+        )
 
     def test_second_reviewer_replays_identical_bytes(self):
         self.store.subscribe("검토자-가", "가상시험법", "3")

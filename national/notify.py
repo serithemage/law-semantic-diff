@@ -13,7 +13,7 @@ from contextlib import ExitStack, closing, contextmanager
 from pathlib import Path
 
 from .build import SCHEMA
-from .changes import articles, compare, deleted, law_id
+from .changes import Absent, articles, compare, deleted, law_id
 from .edition import PINNED, catalog, materialize, storage
 from .query import trace
 from .refresh import load_inventory
@@ -450,8 +450,15 @@ def run(database, store, after, before=""):
             docs = []
             for number in numbers:
                 key = (law, number, start["version"])
-                if key not in cache:
-                    cache[key] = between(database, law, number, [start, target])
+                try:
+                    if key not in cache:
+                        cache[key] = between(database, law, number, [start, target])
+                except Absent as gone:
+                    # An article whose removal was already reported stays absent.
+                    # That is no change. A number never seen is still an error.
+                    if not store.latest(subscriber, f"text:{gone.law}:{number}"):
+                        raise
+                    continue
                 docs.append(cache[key])
         except ValueError as error:
             outcome["errors"].append(who | {"numbers": numbers, "error": str(error)})
