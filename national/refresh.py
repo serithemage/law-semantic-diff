@@ -23,6 +23,8 @@ from .sync import save, sync
 from .sync import upcoming as fetch_upcoming
 
 KST = timezone(timedelta(hours=9))
+# Same limit as the delay notice shown to users for current law.
+STALE = timedelta(hours=48)
 FIELDS = ("법령명한글", "법령구분명", "법령일련번호", "시행일자", "소관부처명")
 
 
@@ -279,8 +281,18 @@ def refresh(client, bucket, work):
         if inventory() != laws:
             raise ValueError("Inventory changed during rebuild")
         updated = stage(client, bucket, path, laws, work, checked)
+    # A new manifest starts without the mark, so it is carried explicitly.
+    updated = {k: v for k, v in updated.items() if k != "upcoming_held_since"}
+    held = listing is None and (
+        current.get("upcoming_held_since") or checked.isoformat()
+    )
+    if held:
+        updated["upcoming_held_since"] = held
     updated = remember(current, updated)
     activate(client, bucket, updated, etag)
+    if held and checked - datetime.fromisoformat(held) >= STALE:
+        # Current law is already published. The error only reaches the operator alarm.
+        raise RuntimeError("Upcoming inventory unavailable since " + held)
     return updated
 
 

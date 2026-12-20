@@ -5,6 +5,7 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 from xml.etree.ElementTree import fromstring
@@ -349,6 +350,28 @@ class EditionTests(unittest.TestCase):
         self.assertEqual(result["sha256"], self.first["sha256"])
         self.assertNotIn("upcoming", result)
         self.assertEqual(self.calls, [])
+
+    def test_list_unreachable_for_two_days_fails_after_publishing(self):
+        start = datetime(2026, 1, 1, tzinfo=UTC)
+
+        def at(hours, listing, name):
+            with patch("national.refresh.datetime", wraps=datetime) as clock:
+                clock.now.return_value = start + timedelta(hours=hours)
+                return self.run_refresh(self.laws, listing, name)[0]
+
+        first = at(0, None, "one")
+        self.assertEqual(first["upcoming_held_since"], start.isoformat())
+        self.assertEqual(at(47, None, "two")["upcoming_held_since"], start.isoformat())
+        with self.assertRaisesRegex(RuntimeError, "Upcoming inventory unavailable"):
+            at(48, None, "three")
+        published = json.loads(self.store.rows["current.json"])
+        self.assertEqual(
+            published["checked_at"], (start + timedelta(hours=48)).isoformat()
+        )
+        self.assertEqual(published["sha256"], self.first["sha256"])
+        recovered = at(49, self.listing, "four")
+        self.assertNotIn("upcoming_held_since", recovered)
+        self.assertNotIn("upcoming_held_since", at(200, self.listing | {}, "five"))
 
     def test_damaged_upcoming_rows_are_not_published(self):
         work = self.root / "work"
