@@ -42,3 +42,20 @@ class LayoutTest(unittest.TestCase):
         self.assertTrue(links)
         for link in links:
             self.assertTrue((ROOT / link.split("#")[0]).exists(), link)
+
+    def test_scheduled_collector_bundle_is_self_contained(self):
+        # The deployment copies a fixed list of modules. A load-time import outside
+        # the list would only fail inside the scheduled function.
+        script = (ROOT / "infra/refresh.js").read_text()
+        names = set(
+            re.findall(
+                r'"(\w+)"', script.split("for (const file of [")[1].split("]")[0]
+            )
+        )
+        self.assertIn("refresh_handler", names)
+        for name in names:
+            text = (ROOT / "national" / f"{name}.py").read_text()
+            used = set(
+                re.findall(r"^from (?:national)?\.(\w+) import", text, re.MULTILINE)
+            )
+            self.assertLessEqual(used, names, name)
