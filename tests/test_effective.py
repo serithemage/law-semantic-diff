@@ -345,6 +345,25 @@ class EditionTests(unittest.TestCase):
                 [(self.key,)],
             )
 
+    def test_manifest_names_one_stored_upcoming_article_for_deployment_checks(self):
+        result, path = self.run_refresh(self.laws, self.listing, "one")
+        sample = result["upcoming"]["sample"]
+        self.assertEqual(
+            sample,
+            {"law": "000002", "version": self.key, "number": "2", "current": True},
+        )
+        with closing(sqlite3.connect(path)) as db:
+            text = read_article(
+                db, result["as_of"], sample["law"], sample["number"], sample["version"]
+            )
+        self.assertEqual(text["listing"], "시행예정")
+        only_new = {self.new_law: self.listing[self.new_law]}
+        result, _ = self.run_refresh(self.laws, only_new, "two")
+        self.assertEqual(
+            result["upcoming"]["sample"],
+            {"law": "000009", "version": self.new_law, "number": "1", "current": False},
+        )
+
     def test_unreachable_list_does_not_block_or_invent(self):
         result, _ = self.run_refresh(self.laws, None, "one")
         self.assertEqual(result["sha256"], self.first["sha256"])

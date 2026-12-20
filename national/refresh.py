@@ -129,10 +129,21 @@ def upcoming_plan(path):
         if "upcoming_law" not in tables(db):
             return None
         meta = db.execute("select value from meta where key='upcoming'").fetchone()
+        # One stored article lets the deployment check read upcoming text end to end.
+        # A law that is also in force is preferred because editions can compare it.
+        sample = db.execute(
+            """select n.law,n.version,n.article,l.id is not null from upcoming_node n
+               left join law l on l.id=n.law order by l.id is null,n.rowid limit 1"""
+        ).fetchone()
     if not meta:
         return None
     meta = json.loads(meta[0])
-    return {k: meta[k] for k in ("inventory", "pending")}
+    plan = {k: meta[k] for k in ("inventory", "pending")}
+    if sample:
+        plan["sample"] = dict(zip(("law", "version", "number"), sample[:3])) | {
+            "current": bool(sample[3])
+        }
+    return plan
 
 
 def rebuild(previous, old, laws, work, listing=None, checked=None):
