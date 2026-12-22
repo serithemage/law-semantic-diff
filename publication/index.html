@@ -228,13 +228,15 @@ section.wrap{padding:60px 0}.filters{gap:8px;margin:24px 0 18px}.filters button{
 <p class="sub">도구 입력은 AWS 서울 리전으로 전송됩니다. ChatGPT와 Gemini는 서버 측 인증 절차만 시험했습니다. 등록을 마치면 ‘연결 확인’을 선택하세요.</p></div>
 </div>
 <div class="client-panel" id="panel-local">
-<div><h3>Claude Desktop 또는 Codex에 직접 설치</h3>
-<p>Mac 또는 Windows 컴퓨터와 터미널이 필요합니다. 원격 서버의 로그인 키는 필요 없습니다.</p>
+<div><h3>Claude Desktop, Claude Code 또는 Codex에 직접 설치</h3>
+<p>Mac 또는 Windows 컴퓨터와 터미널이 필요합니다. 각자 컴퓨터에 MCP 서버와 법령 데이터베이스를 설치하세요. 기본 연결 방식(STDIO)에서는 원격 서버나 외부 포트 개방이 필요 없습니다.</p>
+<p>ChatGPT 일반 채팅은 로컬 MCP에 직접 연결할 수 없습니다. 로컬 도구를 사용하려면 Codex를 선택하세요. 법령 조회와 Z3 검증은 로컬에서 실행되지만 질문과 도구 실행 결과는 AI 서비스에 전달될 수 있습니다.</p>
 <ol class="steps"><li><a href="https://github.com/serithemage/law-semantic-diff/archive/refs/tags/v0.1.0.zip">v0.1.0 ZIP</a>을 풀고 <a href="https://docs.astral.sh/uv/getting-started/installation/">uv를 설치</a>하세요. 압축을 푼 폴더에서 <b>pyproject.toml</b>이 있는 위치에 터미널을 여세요.</li>
 <li><a href="https://github.com/serithemage/law-semantic-diff/blob/main/docs/clients.md#setup">직접 설정 3~4단계</a>의 명령을 차례로 실행하세요. 검사 결과에 <b>OK가 4개</b> 보이면 설정을 출력하세요.</li>
 <li>사용할 앱의 등록 방법을 펼쳐 설정을 저장한 뒤 앱을 재시작하세요. ‘연결 확인’에서 도구 실행을 검사하세요.</li></ol></div>
 <div><h3>앱에 등록하기</h3>
 <details><summary>Claude Desktop 설정 파일</summary><p>Settings → Developer → Edit Config에서 기존 파일을 백업하세요. 새 파일에는 출력된 JSON 전체를 넣으세요. 기존 설정에는 mcpServers 아래에 law-semantic-diff 항목만 추가하세요.</p></details>
+<details><summary>Claude Code 설정</summary><p>출력된 command와 args를 사용해 <a href="https://code.claude.com/docs/en/mcp">Claude Code 안내</a>에 따라 로컬 STDIO 서버를 등록하세요.</p></details>
 <details><summary>Codex의 명령과 인수 입력</summary><p>Settings → MCP servers → Add server에서 STDIO를 선택하세요. 이름은 law-semantic-diff입니다. command 값을 명령 칸에, args 항목을 순서대로 인수 칸에 넣으세요. JSON 전체를 붙여 넣지 마세요.</p></details>
 <p class="sub">설치를 AI에 맡기려면 명령을 실행할 수 있는 로컬 작업 폴더에서 아래 요청문을 사용하세요. 설정 변경은 직접 확인하고 승인하세요.</p>
 <details><summary>Claude Desktop 설치 요청문</summary><div class="prompt"><strong>Claude 로컬 작업용</strong>

@@ -1,5 +1,7 @@
 # 원격 MCP 연결
 
+[로컬 설치](clients.md#setup)를 선택하면 이 문서의 원격 연결 절차와 인증 정보가 필요 없습니다.
+
 <a id="oauth"></a>
 ## ChatGPT 웹과 Gemini에서 연결하기
 

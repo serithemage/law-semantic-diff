@@ -10,6 +10,14 @@ MCP는 대화 중 AI가 이 프로젝트의 법령 조회기나 검증기를 불
 
 **로컬 실행**을 원하면 컴퓨터에 서버와 법령 데이터베이스를 설치하세요. GitHub에서 코드와 데이터를 내려받은 뒤 [직접 설정](#setup)을 따르세요. 앱이 서버를 실행하고 표준 입력과 출력(STDIO)으로 통신하므로 외부 포트를 열거나 서버 주소를 입력할 필요가 없습니다. 법령 조회와 Z3 검증은 로컬에서 실행됩니다. 질문과 도구 실행 결과는 AI 서비스에 전달될 수 있습니다.
 
+| 사용 환경 | 로컬 MCP 직접 연결 |
+|---|---|
+| Claude Desktop | 가능. 앱의 개발자 설정에 등록하세요. |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | 가능. 로컬 STDIO 서버로 등록하세요. |
+| [Codex](https://developers.openai.com/codex/mcp/) | 가능. 내 컴퓨터에서 실행하는 작업에 등록하세요. |
+| [ChatGPT 일반 채팅](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) | 불가. 로컬 도구를 쓰려면 Codex를 선택하세요. |
+| 휴대폰 단독 사용 | 불가. 아래에서 컴퓨터에 연결하는 방법이나 파일 첨부 방법을 확인하세요. |
+
 | 사용 중인 앱 | 컴퓨터에서 시작 | 휴대폰에서 시작 |
 |---|---|---|
 | Claude | [Cowork로 설치 요청](#desktop) | [연결한 도구 사용](#claude-mobile) |
@@ -66,7 +74,7 @@ national.mcp_server --claude-config로 내 경로에 맞는 설정을 만들고,
 
 1. Mac이나 Windows에서 ChatGPT 앱을 여세요. **Work**에서 요청할 수 있지만, 내 컴퓨터에 설치하려면 메뉴에서 **Codex**를 선택하고 **로컬 컴퓨터**의 빈 작업 폴더를 여는 방법이 가장 직접적입니다. 클라우드 작업 공간에 설치하면 내 컴퓨터의 앱 설정은 바뀌지 않습니다.
 2. 아래 요청문을 보내세요. 설치나 설정 변경 안내가 뜨면 내용을 확인하고 승인하세요.
-3. 앱의 **Settings → MCP servers**에서 `law-semantic-diff`를 찾아 **Restart**를 선택하세요. Codex 입력창에서 `/mcp`로 연결 상태를 확인하고 [확인 질문](#test)을 보내세요. 일반 채팅과 모든 작업 모드에서 같은 도구가 보장되지는 않습니다.
+3. 앱의 **Settings → MCP servers**에서 `law-semantic-diff`를 찾아 **Restart**를 선택하세요. Codex 입력창에서 `/mcp`로 연결 상태를 확인하고 [확인 질문](#test)을 보내세요. 이 설정은 ChatGPT 일반 채팅에 적용되지 않습니다.
 
 <!-- prompt:chatgpt -->
 ```text
@@ -152,7 +160,8 @@ Law Semantic Diff의 experiment_results 도구를 실제로 호출해 줘.
    ```
 
    - **Claude Desktop**에서 Settings → Developer → Edit Config를 엽니다. 기존 파일을 먼저 복사해 보관하세요. 새 파일은 출력한 JSON 전체를 넣고, 설정이 이미 있다면 `mcpServers` 안에 `law-semantic-diff` 항목만 추가하세요. 저장 후 앱을 완전히 종료하고 다시 여세요. [설정 파일 위치와 예시](https://modelcontextprotocol.io/docs/develop/connect-local-servers)
-   - **ChatGPT 데스크톱**에서 Settings → MCP servers → Add server → STDIO를 선택하세요. 이름은 `law-semantic-diff`입니다. 위 출력의 `command` 값을 명령으로, `args` 배열의 항목을 순서대로 인수로 입력하세요. 전체 JSON을 붙여 넣지 마세요. 저장 후 Restart를 선택하세요.
+   - **Claude Code**에서는 위 출력의 `command`와 `args`를 [로컬 STDIO 등록 절차](https://code.claude.com/docs/en/mcp)에 따라 등록하세요.
+   - **Codex**에서 Settings → MCP servers → Add server → STDIO를 선택하세요. 이름은 `law-semantic-diff`입니다. 위 출력의 `command` 값을 명령으로, `args` 배열의 항목을 순서대로 인수로 입력하세요. 전체 JSON을 붙여 넣지 마세요. 저장 후 Restart를 선택하세요.
 
 5. [연결 확인 질문](#test)을 실행하세요. 폴더를 옮겼다면 새 위치에서 4단계를 다시 진행하세요.
 
