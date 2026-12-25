@@ -19,6 +19,7 @@ from .build import build
 from .collect import inventory, upcoming
 from .edition import PINNED, download
 from .portable import checksum
+from .retired import RETIRED
 from .sync import save, sync
 from .sync import upcoming as fetch_upcoming
 
@@ -148,7 +149,8 @@ def upcoming_plan(path):
 
 def rebuild(previous, old, laws, work, listing=None, checked=None):
     validate_inventory(laws)
-    missing = old.keys() - laws.keys()
+    # A law that left the list is dropped only after its review is recorded.
+    missing = old.keys() - laws.keys() - RETIRED.keys()
     if missing:
         raise ValueError(f"Review missing laws before publication: {sorted(missing)}")
     cache = work / "cache"
@@ -159,7 +161,7 @@ def rebuild(previous, old, laws, work, listing=None, checked=None):
     ) as db:
         dated = "article_date" in tables(db)
         for lid, source in db.execute("select id,source from law").fetchall():
-            if old[lid] != laws[lid]:
+            if old[lid] != laws.get(lid):
                 continue
             rows = db.execute(
                 "select article,title,body from node where law=? and article!='*' order by rowid",
