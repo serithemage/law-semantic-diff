@@ -27,7 +27,9 @@ def api(endpoint, **params):
                 response = connection.getresponse()
                 if response.status == 200:
                     return ET.fromstring(response.read())
-                if response.status < 500 and response.status != 429:
+                # The service answered 404 to valid list requests on 2026-12-23 and
+                # 12-26, so 404 is retried like a server error. It still ends the run.
+                if response.status < 500 and response.status not in (404, 429):
                     raise ValueError(f"Law API HTTP {response.status}")
             except (HTTPException, OSError):
                 pass

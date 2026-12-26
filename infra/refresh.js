@@ -15,7 +15,7 @@ const enabled = app.node.tryGetContext("scheduled") === "true";
 const work = fs.mkdtempSync(path.join(os.tmpdir(),"lawdiff-refresh-"));
 fs.mkdirSync(path.join(work, "national"));
 for (const file of ["__init__", "refresh_handler", "refresh", "edition", "portable",
-    "build", "relations", "collect", "sync"]) {
+    "build", "relations", "collect", "sync", "retired"]) {
   fs.copyFileSync(path.join(__dirname,"../national",file+".py"),path.join(work,"national",file+".py"));
 }
 const common = {

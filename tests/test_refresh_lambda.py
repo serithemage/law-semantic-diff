@@ -56,3 +56,28 @@ class ScheduledRefreshTests(unittest.TestCase):
             )
             self.assertEqual(api("lawSearch", page=1).findtext("totalCnt"), "1")
             connect.return_value.close.assert_called_once()
+
+    def test_lambda_retries_a_passing_404_and_stops_on_other_client_errors(self):
+        def answer(status):
+            response = MagicMock(status=status)
+            response.read.return_value = (
+                b"<LawSearch><totalCnt>1</totalCnt></LawSearch>"
+            )
+            return response
+
+        with (
+            patch.dict(
+                os.environ, {"AWS_LAMBDA_FUNCTION_NAME": "sample", "LAW_OC": "test"}
+            ),
+            patch("national.collect.time.sleep"),
+            patch("national.collect.HTTPSConnection") as connect,
+        ):
+            reply = connect.return_value.getresponse
+            reply.side_effect = [answer(404), answer(200)]
+            self.assertEqual(api("lawSearch", page=1).findtext("totalCnt"), "1")
+            reply.side_effect = [answer(404)] * 3
+            with self.assertRaisesRegex(OSError, "unavailable"):
+                api("lawSearch", page=1)
+            reply.side_effect = [answer(403), answer(200)]
+            with self.assertRaisesRegex(ValueError, "HTTP 403"):
+                api("lawSearch", page=1)

@@ -120,6 +120,21 @@ class RefreshTests(unittest.TestCase):
             )
             self.assertEqual(select(self.db, self.work)[0], self.db)
 
+    def test_reviewed_retirement_drops_the_law_from_the_next_edition(self):
+        with (
+            patch(
+                "national.refresh.inventory",
+                return_value={"000001": self.laws["000001"]},
+            ),
+            patch.dict("national.refresh.RETIRED", {"000002": "유효기간 만료"}),
+        ):
+            updated = refresh(self.store, "test", self.work)
+        self.assertNotEqual(updated["version"], self.initial["version"])
+        path = self.root / "retired.sqlite"
+        restore(self.store, "test", updated, path)
+        with closing(sqlite3.connect(path)) as db:
+            self.assertEqual(db.execute("select id from law").fetchall(), [("000001",)])
+
     def test_missing_and_corrupt_do_not_publish(self):
         before = self.store.rows["current.json"]
         with (
